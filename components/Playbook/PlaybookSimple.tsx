@@ -9,6 +9,8 @@
 
 import '@/app/styles/home-sections.css';
 import { ArrowRight } from 'lucide-react';
+import Spot from '@/components/HyperSo/Spot';
+import { useLive } from '@/components/Sections/TraceSection';
 import { HOME } from '@/content/home';
 import { Reveal, SectionHeader } from '@/components/Sections/primitives';
 import {
@@ -26,6 +28,8 @@ const CARDS = [
 ] as const;
 
 export function PlaybookSimple() {
+  /* while it is on screen the four cards light up in turn, in time with HyperSo preparing the book */
+  const flow = useLive<HTMLDivElement>();
   return (
     <div className="mx-auto w-full max-w-[1272px]">
       <SectionHeader
@@ -38,9 +42,11 @@ export function PlaybookSimple() {
         }}
       />
       <Reveal y={12}>
+        <div ref={flow}>
         <ol className="pbx-flow">
           {CARDS.map(({ key, k, Diagram }, i) => (
-            <li key={key} className="pbx-step" style={{ '--i': i } as React.CSSProperties}>
+            <li key={key} className="pbx-step" data-step={k} style={{ '--i': i } as React.CSSProperties}>
+              {k === 'book' ? <Spot act="playbook" className="hs-playbook" /> : null}
               <article className="pbx-card" data-k={k}>
                 {/* how far along: four dots, filled up to this step */}
                 <span className="pbx-dots" aria-hidden="true">
@@ -64,6 +70,7 @@ export function PlaybookSimple() {
             </li>
           ))}
         </ol>
+        </div>
       </Reveal>
     </div>
   );

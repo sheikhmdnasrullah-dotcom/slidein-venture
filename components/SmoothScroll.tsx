@@ -15,7 +15,30 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+let smooth: Lenis | null = null;
+
+/* Tapping a link to a page starts it from the top. Any glide still running is dropped first, so it
+   cannot carry the visitor into the middle of the next page; tapping the page you are on jumps up. */
+function useStartAtTop() {
+  useEffect(() => {
+    const click = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.hash) return;
+      const here = url.pathname === location.pathname && url.search === location.search;
+      const y = here ? 0 : window.scrollY;
+      if (smooth) smooth.scrollTo(y, { immediate: true, force: true });
+      else if (here) window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    document.addEventListener('click', click, true);
+    return () => document.removeEventListener('click', click, true);
+  }, []);
+}
+
 export function SmoothScroll() {
+  useStartAtTop();
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mq.matches) return;
@@ -28,6 +51,7 @@ export function SmoothScroll() {
       touchMultiplier: 1.4,
       anchors: true,
     });
+    smooth = lenis;
     // ScrollTrigger reads the same eased position Lenis writes to the page.
     lenis.on('scroll', ScrollTrigger.update);
 
@@ -38,6 +62,7 @@ export function SmoothScroll() {
     return () => {
       gsap.ticker.remove(tick);
       lenis.destroy();
+      smooth = null;
     };
   }, []);
 

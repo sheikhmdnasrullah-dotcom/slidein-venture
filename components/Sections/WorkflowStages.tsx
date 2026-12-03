@@ -29,7 +29,8 @@ import { Band } from '@/components/Sections/primitives';
 import { Window as EmailWindow } from '@/components/Sections/TraceSection';
 import { ChecksPanel, QualifyPanel, RepliesPanel } from '@/components/Sections/SafeguardsSection';
 import { business, findings, rawRecords } from '@/how-it-works-video/data/fixtures';
-import Buddy, { type Pose } from '@/components/HyperSo/Buddy';
+import Spot from '@/components/HyperSo/Spot';
+import type { StageAct } from '@/components/HyperSo/acts';
 
 const v = (i: number) => ({ '--i': i }) as CSSProperties;
 
@@ -168,8 +169,8 @@ function OutreachVisual() {
   );
 }
 
-type Stage = { pose: Pose;
-  id: string;
+type Stage = {
+  id: StageAct;
   name: string;
   line: string;
   Icon: LucideIcon;
@@ -180,13 +181,13 @@ type Stage = { pose: Pose;
 };
 
 const STAGES: Stage[] = [
-  { id: 'configure', pose: 'present', name: 'Configure', line: 'Your offers, ideal customers and rules, set once.', Icon: SlidersHorizontal, Visual: ConfigureVisual, layout: 'split' },
-  { id: 'discover', pose: 'search', name: 'Discover', line: 'It finds the people who fit.', Icon: Radar, Visual: DiscoverVisual, layout: 'top' },
-  { id: 'research', pose: 'search-turned', name: 'Research', line: 'It learns what each person cares about.', Icon: Search, Visual: ResearchVisual, layout: 'flip' },
-  { id: 'qualify', pose: 'think', name: 'Qualify', line: 'Only strong fits move on.', Icon: BadgeCheck, Visual: QualifyPanel, layout: 'below' },
-  { id: 'personalize', pose: 'hold-letter', name: 'Personalize', line: 'One email for one person.', Icon: PenLine, Visual: EmailWindow, link: true, layout: 'dark' },
-  { id: 'outreach', pose: 'stop-and-ask', name: 'Outreach', line: 'You approve. It checks, then sends.', Icon: Send, Visual: OutreachVisual, layout: 'stagger' },
-  { id: 'converse', pose: 'point-turned', name: 'Converse', line: 'Every reply, sorted by intent.', Icon: MessagesSquare, Visual: RepliesPanel, layout: 'center' },
+  { id: 'configure', name: 'Configure', line: 'Your offers, ideal customers and rules, set once.', Icon: SlidersHorizontal, Visual: ConfigureVisual, layout: 'split' },
+  { id: 'discover', name: 'Discover', line: 'It finds the people who fit.', Icon: Radar, Visual: DiscoverVisual, layout: 'top' },
+  { id: 'research', name: 'Research', line: 'It learns what each person cares about.', Icon: Search, Visual: ResearchVisual, layout: 'flip' },
+  { id: 'qualify', name: 'Qualify', line: 'Only strong fits move on.', Icon: BadgeCheck, Visual: QualifyPanel, layout: 'below' },
+  { id: 'personalize', name: 'Personalize', line: 'One email for one person.', Icon: PenLine, Visual: EmailWindow, link: true, layout: 'dark' },
+  { id: 'outreach', name: 'Outreach', line: 'You approve. It checks, then sends.', Icon: Send, Visual: OutreachVisual, layout: 'stagger' },
+  { id: 'converse', name: 'Converse', line: 'Every reply, sorted by intent.', Icon: MessagesSquare, Visual: RepliesPanel, layout: 'center' },
 ];
 
 /* one row: watches itself for the loops, reports itself to the rail */
@@ -217,7 +218,7 @@ function Row({ s, i }: { s: Stage; i: number }) {
             See use cases <ArrowRight size={15} strokeWidth={1.8} />
           </Link>
         ) : null}
-        <Buddy pose={s.pose} delay={180} />
+        <Spot act={s.id} />
       </div>
       <div className="wf-stage">
         <Visual />
@@ -230,6 +231,7 @@ export default function WorkflowStages() {
   return (
     <Band id="workflow" tone="flat">
       <SplitTitle className="sb-h wf-hinge" parts={['Then it runs, ', { mark: 'one person at a time' }, '.']} />
+      <Spot act="single" className="hs-single" />
       <div className="wf-rows mx-auto max-w-[1272px]">
         {STAGES.map((s, i) => (
           <Row key={s.id} s={s} i={i} />

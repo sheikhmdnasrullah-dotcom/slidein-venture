@@ -17,7 +17,6 @@
     @keyframes sm-wipe      { from { clip-path: inset(0 100% 0 0 round 20px); } to { clip-path: inset(0 0 0 0 round 20px) } }
     @keyframes sm-grow      { from { scale: 0.84; translate: 0 100px; } }
     @keyframes sm-swing     { from { translate: 0 150px; rotate: 4deg; } }
-    @keyframes sm-spin      { from { rotate: -70deg; scale: 0.84; } }
     @keyframes sm-pop       { from { scale: 0.3; rotate: -40deg; } }
     @keyframes sm-draw      { from { scale: 0 1; } }
     @keyframes sm-hero-out  { to { translate: 0 -70px; scale: 0.93; } }
@@ -87,7 +86,6 @@
 
     /* closing: the ring spins into place while the words rise */
     .cl-lead, .cl-cta { animation: sm-rise var(--sm-ease) both; animation-timeline: view(); animation-range: entry 20% entry 90%; }
-    .cl-ring  { animation: sm-spin var(--sm-ease) both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
     .cl-core  { animation: sm-grow var(--sm-ease) both; animation-timeline: view(); animation-range: entry 10% entry 100%; }
   }
 }

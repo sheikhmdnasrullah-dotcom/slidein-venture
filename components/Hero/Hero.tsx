@@ -1,34 +1,26 @@
 'use client';
 
 /**
- * HERO — the headline and the pinned scroll story (story/HeroStory): scattered
- * work becomes one loop that runs for the client. No buttons, no video: the
- * headline and the story carry the page. The subhead is retired from the hero
- * (it stays in content/home.ts). Copy is read from content/home.ts and never
- * altered here. Headline motion is CSS-only (hero.css + emphasis.css); each animated element
- * drops its animation class when it ends so pinning (which re-parents the
- * hero) can never replay it.
+ * HERO: meet HyperSo. The robot waves and laughs ("ha ha", about a second of sound), then the
+ * headline introduces it and the product sentence follows. Browsers only allow sound after the
+ * visitor has clicked, tapped or pressed a key: if it is refused on load, the laugh plays on the
+ * first such action, and the speech bubble is always there to play it. Copy comes from
+ * content/home.ts; "Meet HyperSo." and "Ha ha!" are the owner's words.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import '@/app/styles/hero-meet.css';
+import { playGiggle } from '@/components/HyperSo/giggle';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { HOME } from '@/content/home';
-import LiveRobot from '@/components/HyperSo/LiveRobot';
+import Spot from '@/components/HyperSo/Spot';
 import { BAND_DISORDER } from '@/content/stages';
 
 const WORDS = ['needs', 'behavior', 'intent'] as const;
 const EASE_WORD = [0.65, 0, 0.35, 1] as const; // ease-in-out
-const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const MOVE_S = 0.45;
 const HOLD_MS = 2000;
 const FIRST_CHANGE_MS = 3000; // entrance (~1.6s) + one full hold
-
-/** Entrance for a line: small rise + fade. */
-const rise = (delay: number, reduce: boolean | null) => ({
-  initial: reduce ? false : { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.55, delay, ease: EASE_OUT },
-});
 
 /**
  * Inline vertical word rotator. The slot is as wide as "behavior" so nothing
@@ -52,18 +44,15 @@ function Rotator() {
   }, [reduce]);
 
   return (
-    <span
-      className="relative inline-block overflow-hidden align-bottom"
-      style={{ padding: '0.04em 0.02em 0.16em', margin: '-0.04em -0.02em -0.16em' }}
-    >
+    <span className="hh-roll">
       <span className="invisible" aria-hidden="true">
         behavior
       </span>
       <AnimatePresence initial={true}>
         <motion.span
           key={WORDS[i]}
-          className="absolute left-0"
-          style={{ top: '0.04em', color: 'var(--color-brand)' }}
+          className="hh-roll__word"
+          style={{ top: '0.02em' }}
           initial={reduce ? false : { y: '110%' }}
           animate={{ y: 0, transition: { duration: MOVE_S, ease: EASE_WORD, delay: i === 0 && !reduce ? 0.35 : 0 } }}
           exit={{ y: '-110%', transition: { duration: MOVE_S, ease: EASE_WORD, delay: 0 } }}
@@ -78,14 +67,14 @@ function Rotator() {
 const EASE_EXPO = [0.16, 1, 0.3, 1] as const;
 
 /** One word, rising out of its own line box (the .hm-w mask clips it). */
-function W({ children, delay, reduce }: { children: React.ReactNode; delay: number; reduce: boolean | null }) {
+function W({ children, delay, reduce, show }: { children: React.ReactNode; delay: number; reduce: boolean | null; show: boolean }) {
   return (
     <span className="hm-w" aria-hidden="true">
       <motion.span
         className="hm-w__in"
-        initial={reduce ? false : { y: '118%' }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.95, delay, ease: EASE_EXPO }}
+        initial={reduce ? false : { y: '150%' }}
+        animate={{ y: show || reduce ? 0 : '150%' }}
+        transition={{ duration: 0.9, delay, ease: EASE_EXPO }}
       >
         {children}
       </motion.span>
@@ -94,7 +83,7 @@ function W({ children, delay, reduce }: { children: React.ReactNode; delay: numb
 }
 
 /** A run of plain words, each on its own stagger. */
-function Run({ text, start, reduce }: { text: string; start: number; reduce: boolean | null }) {
+function Run({ text, start, reduce, show }: { text: string; start: number; reduce: boolean | null; show: boolean }) {
   return (
     <>
       {text
@@ -102,7 +91,7 @@ function Run({ text, start, reduce }: { text: string; start: number; reduce: boo
         .split(/\s+/)
         .map((w, i) => (
           <span key={`${w}-${i}`}>
-            <W delay={start + i * 0.07} reduce={reduce}>
+            <W delay={start + i * 0.055} reduce={reduce} show={show}>
               {w}
             </W>{' '}
           </span>
@@ -111,60 +100,91 @@ function Run({ text, start, reduce }: { text: string; start: number; reduce: boo
   );
 }
 
-/* Three lines, one idea each. Every word rises on its own beat; the rotating word is the one
-   orange thing in the first pair; the promise ends on "hyper-personalized", whose letters
-   ripple once on arrival and again whenever the pointer crosses it. */
-function Headline() {
+/* The product sentence, set quietly like the company page: plain ink, words rising once, and only
+   the rotating word in orange. */
+function Sentence({ show }: { show: boolean }) {
   const reduce = useReducedMotion();
   const { line1, line2, line3 } = HOME.heroLines;
-  const marked = line3.match(/^(.*?)(hyper-personalized)(.*)$/);
+  const step = 0.045;
   const n1 = line1.trim().split(/\s+/).length;
-  const l2 = 0.12 + n1 * 0.07;
+  const l2 = 0.25 + n1 * step;
   const n2 = line2.trim().split(/\s+/).length;
-  const l3 = l2 + (n2 + 1) * 0.07 + 0.1;
-  const pre = marked ? marked[1].trim().split(/\s+/).length : 0;
+  const l3 = l2 + (n2 + 1) * step + 0.05;
+  const w = { reduce, show };
 
   return (
-    <h1
-      data-testid="hero-headline"
-      className="hm-h1 font-display-xl"
-      aria-label={`${line1} ${line2} ${WORDS[0]} ${line3}`}
-      style={{ lineHeight: 1.1, maxWidth: '20em', marginInline: 'auto' }}
-    >
-      <span className="hm-h1__lead" aria-hidden="true">
-        <Run text={line1} start={0.1} reduce={reduce} />
+    <p className="hh-line" aria-label={`${line1} ${line2} ${WORDS[0]} ${line3}`}>
+      <span aria-hidden="true">
+        <Run text={line1} start={0.25} {...w} />
       </span>
-      <span className="hm-h1__lead" aria-hidden="true">
-        <Run text={line2} start={l2} reduce={reduce} />
-        <W delay={l2 + n2 * 0.07} reduce={reduce}>
+      <span aria-hidden="true">
+        <Run text={line2} start={l2} {...w} />
+        <W delay={l2 + n2 * step} {...w}>
           <Rotator />
         </W>
       </span>
-      <span className="hm-h1__lead" aria-hidden="true" style={{ marginTop: '0.22em' }}>
-        {marked ? (
-          <>
-            <Run text={marked[1]} start={l3} reduce={reduce} />
-            <W delay={l3 + pre * 0.07} reduce={reduce}>
-              <span className="hm-mark em-mark em-paint hm-hyper" style={{ ['--em-delay' as string]: `${l3 + 0.9}s` }}>
-                {[...marked[2]].map((c, i) => (
-                  <i key={i} className="hm-l" style={{ ['--i' as string]: i }}>
-                    {c}
-                  </i>
-                ))}
-              </span>
-            </W>{' '}
-            <Run text={marked[3]} start={l3 + (pre + 1) * 0.07} reduce={reduce} />
-          </>
-        ) : (
-          <Run text={line3} start={l3} reduce={reduce} />
-        )}
+      <span aria-hidden="true">
+        <Run text={line3} start={l3} {...w} />
       </span>
-    </h1>
+    </p>
   );
 }
 
+type Phase = 'wait' | 'laugh' | 'meet';
+
+/* he greets once per visit; coming back from another page, everything is simply there */
+let hasGreeted = false;
+
+/* The greeting, in order: he waves and laughs, the headline introduces him, the sentence follows.
+   It starts when the live robot is standing there, or after a short wait on a slow connection. */
+function useGreeting() {
+  const [phase, setPhase] = useState<Phase>(() => (hasGreeted ? 'meet' : 'wait'));
+  const [talking, setTalking] = useState(false);
+  const [heard, setHeard] = useState(false);
+  const quiet = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const laugh = useCallback(async () => {
+    window.dispatchEvent(new Event('hs:laugh'));
+    setTalking(true);
+    clearTimeout(quiet.current);
+    quiet.current = setTimeout(() => setTalking(false), 2300);
+    const played = await playGiggle();
+    if (played) setHeard(true);
+    return played;
+  }, []);
+
+  useEffect(() => {
+    if (hasGreeted) return;
+    let started = false, done = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const unlock = ['pointerup', 'keydown', 'touchend'] as const;
+    const drop = () => unlock.forEach((n) => window.removeEventListener(n, first));
+    /* sound was refused on load: play it on the visitor's first action, if they are still here */
+    function first(e: Event) {
+      drop();
+      if (done || window.scrollY > window.innerHeight * 0.5 || (e.target as Element | null)?.closest?.('.hh-bubble')) return;
+      done = true; laugh();
+    }
+    const start = async () => {
+      if (started) { window.dispatchEvent(new Event('hs:laugh')); return; } /* the live robot arrived late */
+      started = true; hasGreeted = true;
+      setPhase('laugh');
+      timers.push(setTimeout(() => setPhase('meet'), 750));
+      if (await laugh()) done = true;
+      else unlock.forEach((n) => window.addEventListener(n, first));
+    };
+    window.addEventListener('hs:hello', start, { once: true });
+    timers.push(setTimeout(() => { if (!started) start(); }, 2200));
+    return () => { drop(); window.removeEventListener('hs:hello', start); timers.forEach(clearTimeout); clearTimeout(quiet.current); };
+  }, [laugh]);
+
+  return { phase, talking, heard, laugh };
+}
+
 export default function Hero() {
-  const heroRef = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { phase, talking, heard, laugh } = useGreeting();
+  const meet = phase === 'meet';
   const onMove = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse') return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -172,35 +192,8 @@ export default function Hero() {
     e.currentTarget.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
   };
 
-  /* Each animated element drops its class the moment its animation ends; its
-     resting state is its natural one. Pinning re-parents the hero, which would
-     otherwise replay every CSS animation. */
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
-    const done = (e: AnimationEvent) => {
-      const el = e.target as HTMLElement;
-      if (e.animationName === 'hm-settle') el.classList.remove('hm-in');
-      if (e.animationName === 'hm-rise') el.classList.remove('hm-rise');
-      // marker: the animation runs on the wrapper's ::before
-      if (e.animationName === 'em-paint') el.classList.remove('em-paint');
-      // underline: the hairline is drawn last, so it releases the class
-      if (e.animationName === 'em-draw' && el.classList.contains('em-rule__wipe--hair')) {
-        el.closest('.em-draw')?.classList.remove('em-draw');
-      }
-    };
-    hero.addEventListener('animationend', done);
-    return () => hero.removeEventListener('animationend', done);
-  }, []);
-
   return (
-    <section
-      ref={heroRef}
-      data-testid="hero"
-      data-disorder={BAND_DISORDER.hero}
-      className="hm-hero"
-      onPointerMove={onMove}
-    >
+    <section data-testid="hero" data-disorder={BAND_DISORDER.hero} className="hm-hero" data-phase={phase} onPointerMove={onMove}>
       <div className="hm-aurora" aria-hidden="true">
         <i className="hm-aurora__a" />
         <i className="hm-aurora__b" />
@@ -208,12 +201,29 @@ export default function Hero() {
         <i className="hm-aurora__grid" />
         <i className="hm-aurora__spot" />
       </div>
-      <div className="hm-hero__grid">
-        <Headline />
+      <div className="hh">
+        <h1 data-testid="hero-headline" className="hh-title" aria-label="Meet HyperSo.">
+          <W delay={0} reduce={reduce} show={meet}>Meet</W>{' '}
+          <W delay={0.09} reduce={reduce} show={meet}>
+            HyperSo<span className="hh-dot">.</span>
+          </W>
+        </h1>
+        <div className="hh-stage" data-talking={talking || undefined}>
+          <div className="hh-floor" aria-hidden="true">
+            <i /><i /><i />
+          </div>
+          <Spot act="hello" className="hs-hero" poster />
+          <button type="button" className="hh-bubble" data-on={phase !== 'wait' || undefined} data-small={(heard && !talking) || undefined} onClick={laugh} aria-label="Play HyperSo’s laugh">
+            <span className="hh-bubble__say" aria-hidden="true">Ha ha!</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" />
+              <path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" />
+            </svg>
+          </button>
+        </div>
+        <Sentence show={meet} />
       </div>
-      <LiveRobot className="hs-live--hero" />
       <span className="hm-cue" aria-hidden="true" />
-
     </section>
   );
 }

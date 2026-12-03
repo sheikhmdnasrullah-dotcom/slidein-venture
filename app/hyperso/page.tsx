@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import '@/app/styles/hyper-read.css';
 import Hero from '@/components/Hero/Hero';
 import ProblemSection from '@/components/Sections/ProblemSection';
 import WorkflowStages from '@/components/Sections/WorkflowStages';

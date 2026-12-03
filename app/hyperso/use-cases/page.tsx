@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import UseCasesSection from '@/components/Sections/UseCasesSection';
-import Buddy from '@/components/HyperSo/Buddy';
+import Spot from '@/components/HyperSo/Spot';
 
 export const metadata: Metadata = {
   title: 'Use cases · HyperSo',
@@ -14,7 +14,7 @@ export default function UseCasesPage() {
     <>
       <div className="h-16" aria-hidden="true" />
       <div className="hs-peek pt-8">
-        <Buddy pose="search" />
+        <Spot act="discover" />
       </div>
       <UseCasesSection />
     </>

@@ -1,0 +1,9 @@
+/* HyperSo product page: supporting text set larger and darker, so every section reads at a glance. */
+main .wf-row .dx-split-h { font-size: clamp(1.2rem, 0.95rem + 0.75vw, 1.5rem) !important; line-height: 1.42 !important; font-weight: 500; color: #17110c !important; }
+main .wf-row .dx-split-h span { font-size: clamp(2.1rem, 1.4rem + 2.2vw, 3.2rem) !important; font-weight: 600; }
+main .wf-row[data-layout="dark"] .dx-split-h { color: #f6f1ea !important; }
+main .wf-row[data-layout="dark"] .dx-split-h span { color: #ff7a24 !important; }
+main .sb-h { color: #17110c; }
+main .pbx-copy p { font-size: 1.06rem; color: #17110c !important; }
+main .pbx-card[data-k="book"] .pbx-copy p { color: #eee7de !important; }
+main .cl-lead { font-size: clamp(1.15rem, 0.95rem + 0.5vw, 1.35rem); color: #17110c; }

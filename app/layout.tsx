@@ -66,6 +66,10 @@ export const metadata: Metadata = {
    supported scheme and switches the algorithm off. Set here as the meta tag
    and again in globals.css on <html>, because the two are honoured by
    different engines. */
+/* A reload starts the page from the top: the browser is told not to put the old position back.
+   Going back and forward through history within a visit behaves as usual. */
+const START_AT_TOP = `(function(){var h=history;if(!('scrollRestoration' in h))return;addEventListener('pagehide',function(){h.scrollRestoration='manual'});var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'){h.scrollRestoration='manual';scrollTo(0,0)}addEventListener('load',function(){setTimeout(function(){h.scrollRestoration='auto'},60)})})()`;
+
 export const viewport = {
   themeColor: "#f6f4f0",
   colorScheme: "only light",
@@ -79,6 +83,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth" /* page changes jump to the top; in-page links stay smooth */
       suppressHydrationWarning
       className={cn(
         "font-sans",
@@ -97,6 +102,7 @@ export default function RootLayout({
           from top to bottom — it flattened every band it crossed. Ambient
           light now belongs to the section that is the light source. */}
       <body className="antialiased">
+        <script dangerouslySetInnerHTML={{ __html: START_AT_TOP }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <BackgroundWallpaper />
         <SmoothScroll />

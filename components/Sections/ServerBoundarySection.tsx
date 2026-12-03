@@ -11,7 +11,7 @@
 import '@/app/styles/home-sections.css';
 import SplitTitle from '@/components/Sections/SplitTitle';
 import { Lock } from 'lucide-react';
-import Buddy from '@/components/HyperSo/Buddy';
+import Spot from '@/components/HyperSo/Spot';
 import { Band } from '@/components/Sections/primitives';
 import { LogoWordmark } from '@/components/Brand/Logo';
 import { useLive } from '@/components/Sections/TraceSection';
@@ -80,7 +80,7 @@ export default function ServerBoundarySection() {
         <div className="sb-head">
           <SplitTitle className="sb-h" parts={['We ', { mark: 'never' }, ' see your database.']} />
           <p className="sb-lead">{SEND_RULES[0]}</p>
-          <Buddy pose="stand" />
+          <Spot act="guard" />
         </div>
         <Scene />
       </div>

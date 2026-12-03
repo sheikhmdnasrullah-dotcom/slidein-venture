@@ -136,10 +136,8 @@
 .cl-core b { font-size: clamp(13px, 1.3vw, 17px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
 .cl-core span { max-width: 11em; font-size: clamp(10px, 0.9vw, 12px); line-height: 1.32; color: oklch(86% 0 0); }
 .cl-orbit { transform-box: view-box; transform-origin: 320px 320px; }
-.cl[data-live] .cl-orbit { animation: cl-orbit 18s linear infinite; }
 @keyframes cl-orbit { to { transform: rotate(360deg); } }
 @media (width < 900px) { .cl { grid-template-columns: minmax(0, 1fr); } .cl-core { width: 30%; } }
-@media (prefers-reduced-motion: reduce) { .cl[data-live] .cl-orbit { animation: none; } }
 
 /* ── who it's for: names set large, one idea, no boxes ── */
 .uw { display: flex; flex-direction: column; align-items: center; gap: clamp(28px, 4vw, 44px); text-align: center; }
