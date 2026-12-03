@@ -53,7 +53,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     /* /process repeated the homepage workflow step for step, so it is retired. Temporary (307) so it can come back. */
-    const retired = [{ source: "/process", destination: "/#workflow", permanent: false }];
+    const retired = [
+      { source: "/process", destination: "/hyperso#workflow", permanent: false },
+      /* the product pages moved under /hyperso; temporary until HyperSo has its own domain */
+      { source: "/use-cases", destination: "/hyperso/use-cases", permanent: false },
+      { source: "/pricing", destination: "/hyperso/pricing", permanent: false },
+    ];
     /* /insights/[slug] is the canonical article location. The old direct
        article route lives on as a permanent redirect so external links and
        the article's previously shared URL keep working. */

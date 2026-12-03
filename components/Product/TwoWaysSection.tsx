@@ -96,7 +96,7 @@ export default function TwoWaysSection() {
           <div className="mt-10 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
             <Text variant="small" text={TWO_WAYS.footnote} className="max-w-[64ch]" />
             <Link
-              href="/pricing"
+              href="/hyperso/pricing"
               className="group inline-flex shrink-0 items-center gap-2 text-[15px] font-[600] text-[var(--on-surface)] transition-colors hover:text-[var(--accent)]"
             >
               See pricing

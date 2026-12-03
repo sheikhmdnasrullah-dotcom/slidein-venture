@@ -24,13 +24,13 @@ export default function UseCasesTeaser() {
         <ul className="uw-wall">
           {SHOWN.map((u, i) => (
             <li key={u.slug} style={{ ['--i' as string]: i }}>
-              <Link href="/use-cases" className="uw-name">
+              <Link href="/hyperso/use-cases" className="uw-name">
                 {u.name}
               </Link>
             </li>
           ))}
         </ul>
-        <Link href="/use-cases" className="uw-all">
+        <Link href="/hyperso/use-cases" className="uw-all">
           See all use cases
           <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
         </Link>

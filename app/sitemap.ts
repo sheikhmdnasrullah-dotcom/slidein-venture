@@ -16,8 +16,9 @@ import { SITE_ORIGIN } from '@/lib/site';
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { path: '', changeFrequency: 'weekly', priority: 1 },
-    { path: '/use-cases', changeFrequency: 'monthly', priority: 0.8 },
-    { path: '/pricing', changeFrequency: 'monthly', priority: 0.8 },
+    { path: '/hyperso', changeFrequency: 'weekly', priority: 0.9 },
+    { path: '/hyperso/use-cases', changeFrequency: 'monthly', priority: 0.8 },
+    { path: '/hyperso/pricing', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/portfolio', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/contact', changeFrequency: 'yearly', priority: 0.6 },
   ].map(({ path, changeFrequency, priority }) => ({

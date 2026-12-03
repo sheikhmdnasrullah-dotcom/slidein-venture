@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar/Navbar";
 import Footer from "@/components/Footer/Footer";
+import FooterGate from "@/components/Footer/FooterGate";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { IntercomMessenger } from "@/components/IntercomMessenger";
 
@@ -27,8 +28,7 @@ export const metadata: Metadata = {
   openGraph: { images: [{ url: "/brand/website-og-image-1200x630.png", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image", site: "@SlideIn_Venture", images: ["/brand/website-og-image-1200x630.png"] },
   title: "SlideIn Venture",
-  description:
-    "SlideIn Venture researches each customer, writes a personal email for each one, and sends at scale from your own domain.",
+  description: COMPANY_DESCRIPTION,
   /* Brand icons live in /public (source + build: brand/favicon). Declared here, once, so
      there is no second favicon source: app/icon.svg was removed on purpose.
      ?v= busts browser favicon caches that still hold the old ribbon chip. */
@@ -103,7 +103,9 @@ export default function RootLayout({
         <IntercomMessenger />
         <Navbar />
         <main className="relative z-[1]">{children}</main>
-        <Footer />
+        <FooterGate>
+          <Footer />
+        </FooterGate>
       </body>
     </html>
   );

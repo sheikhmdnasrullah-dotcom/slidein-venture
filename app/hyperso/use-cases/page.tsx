@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import UseCasesSection from '@/components/Sections/UseCasesSection';
 
 export const metadata: Metadata = {
-  title: 'Use cases · SlideIn Venture',
+  title: 'Use cases · HyperSo',
+  alternates: { canonical: '/hyperso/use-cases' },
   description: 'How SlideIn Venture fits each industry.',
 };
 

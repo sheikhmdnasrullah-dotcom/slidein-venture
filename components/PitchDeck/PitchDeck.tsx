@@ -160,7 +160,7 @@ function Close() {
 
         <Rise delay={0.1}>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/pricing">
+            <Link href="/hyperso/pricing">
               <button
                 type="button"
                 className="btn-premium inline-flex cursor-pointer items-center gap-2 rounded-full px-7 py-4 text-[15px] font-bold"

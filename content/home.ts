@@ -15,9 +15,13 @@
 
 export const NAV_SLOTS = {
   /* Navigation links and dark CTA button */
-  links: [
-    { label: 'Use cases', href: '/use-cases' },
-    { label: 'Pricing', href: '/pricing' },
+  /* On SlideIn Venture pages the track holds one door: the product. */
+  links: [{ label: 'HyperSo', href: '/hyperso' }],
+  /* Inside the HyperSo section its own pages join it. */
+  productLinks: [
+    { label: 'HyperSo', href: '/hyperso' },
+    { label: 'Use cases', href: '/hyperso/use-cases' },
+    { label: 'Pricing', href: '/hyperso/pricing' },
   ],
   cta: { label: 'Connect', href: '/contact' },
 } as const;
@@ -87,7 +91,7 @@ export const HOME = {
     /* Secondary is text-only with a chevron, wired to the existing route. */
     secondary: 'See how it works',
     primaryHref: '/contact', // the existing conversion URL
-    secondaryHref: '/#workflow',
+    secondaryHref: '/hyperso#workflow',
   },
   /* The three hero lines; the word at the end of line 2 rotates (needs / behavior / intent). */
   heroLines: {
@@ -236,7 +240,7 @@ export const HOME_CONTENT: {
   ],
   footer: {
     columns: [
-      { heading: '', links: [{ label: 'Use cases', href: '/use-cases' }, { label: 'Pricing', href: '/pricing' }] },
+      { heading: '', links: [{ label: 'Use cases', href: '/hyperso/use-cases' }, { label: 'Pricing', href: '/hyperso/pricing' }] },
       { heading: '', links: [{ label: 'Connect', href: '/contact' }] },
     ],
   },

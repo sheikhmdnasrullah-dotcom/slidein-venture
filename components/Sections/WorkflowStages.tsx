@@ -212,7 +212,7 @@ function Row({ s, i }: { s: Stage; i: number }) {
           <span>{s.name}.</span> {s.line}
         </h3>
         {s.link ? (
-          <Link href="/use-cases" className="dx-textlink">
+          <Link href="/hyperso/use-cases" className="dx-textlink">
             See use cases <ArrowRight size={15} strokeWidth={1.8} />
           </Link>
         ) : null}

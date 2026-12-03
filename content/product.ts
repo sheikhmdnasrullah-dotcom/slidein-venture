@@ -286,15 +286,15 @@ export const CLOSING = {
   heading: 'See the platform, or let us run it.',
   body: 'A walkthrough covers how the workflow would run for your business, what the managed service would take off your desk, and what software access is open today.',
   primaryCta: { label: 'Book a walkthrough', href: '/contact' },
-  secondaryCta: { label: 'See how it works', href: '/#workflow' },
+  secondaryCta: { label: 'See how it works', href: '/hyperso#workflow' },
 } as const;
 
 /* ── Navigation ───────────────────────────────────────────────────────────── */
 
 export const NAV = {
   links: [
-    { label: 'Use Cases', href: '/use-cases' },
-    { label: 'Pricing', href: '/pricing' },
+    { label: 'Use Cases', href: '/hyperso/use-cases' },
+    { label: 'Pricing', href: '/hyperso/pricing' },
   ],
   cta: { label: 'Connect', href: '/contact' },
   /* The open-source repo behind the product. One icon in the nav, on every

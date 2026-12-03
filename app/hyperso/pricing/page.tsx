@@ -5,6 +5,7 @@ import VolumePrice from '@/components/Pricing/VolumePrice';
 export const metadata: Metadata = {
   title: META.title,
   description: META.description,
+  alternates: { canonical: '/hyperso/pricing' },
 };
 
 export default function PricingPage() {

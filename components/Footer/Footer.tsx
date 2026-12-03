@@ -65,19 +65,19 @@ export default function Footer() {
           <Eyebrow as="span" text="Platform" />
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-2.5 md:justify-center">
             <li>
-              <FooterLink href="/#platform">Software</FooterLink>
+              <FooterLink href="/hyperso#platform">Software</FooterLink>
             </li>
             <li>
-              <FooterLink href="/#managed">Managed service</FooterLink>
+              <FooterLink href="/hyperso#managed">Managed service</FooterLink>
             </li>
             <li>
-              <FooterLink href="/#workflow">How it works</FooterLink>
+              <FooterLink href="/hyperso#workflow">How it works</FooterLink>
             </li>
             <li>
-              <FooterLink href="/pricing">Pricing</FooterLink>
+              <FooterLink href="/hyperso/pricing">Pricing</FooterLink>
             </li>
             <li>
-              <FooterLink href="/use-cases">Use Cases</FooterLink>
+              <FooterLink href="/hyperso/use-cases">Use Cases</FooterLink>
             </li>
             <li>
               <FooterLink href="/contact">Contact</FooterLink>

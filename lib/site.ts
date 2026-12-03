@@ -16,6 +16,13 @@ export const SOCIAL_LINKS = [
   { label: 'Crunchbase', href: 'https://www.crunchbase.com/organization/slidein-venture' },
 ] as const;
 
+/** The official company GitHub organisation (FD-27). */
+export const COMPANY_GITHUB = 'https://github.com/SlideIn-Venture';
+
+/** Company bio (founder, 2026-12-03): the subtitle on the parent homepage. */
+export const COMPANY_BIO =
+  'SlideIn Venture builds intelligent, agentic products and AI-powered solutions that help businesses understand their customers, make better decisions, and serve them better.';
+
 /** Locked brand lines (FD-24/FD-25): do not edit. */
 export const COMPANY_TAGLINE = 'Building AI-driven solutions for businesses';
 export const COMPANY_DESCRIPTION =

@@ -32,7 +32,7 @@ const STEPS = [
 
 async function openModal(page: Page, w: number, h: number) {
   await page.setViewportSize({ width: w, height: h });
-  await page.goto('/?story=1', { waitUntil: 'domcontentloaded' });
+  await page.goto('/hyperso?story=1', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('[data-testid="wf-focus"]', { timeout: 15000 });
   await page.waitForTimeout(500);
 }

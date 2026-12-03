@@ -9,7 +9,9 @@ const StudioScene3D = dynamic(() => import('./StudioScene3D'), {
 });
 
 function resolveBackdropRoute(pathname: string | null): string {
-  if (!pathname || pathname === '/') return 'home';
+  if (pathname === '/') return 'parent';
+  if (!pathname || pathname === '/hyperso') return 'home';
+  if (pathname.startsWith('/hyperso/pricing')) return 'pricing';
   if (pathname.startsWith('/process')) return 'process';
   if (pathname.startsWith('/insights')) return 'insights';
   if (pathname.startsWith('/pricing')) return 'pricing';

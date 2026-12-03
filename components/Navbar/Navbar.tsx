@@ -23,6 +23,7 @@ import { LogoWordmark } from '@/components/Brand/Logo';
 import { MonogramMark } from '@/components/Brand/MonogramMark';
 import { TextSlot } from '@/components/Hero/Skeleton';
 import { NAV_SLOTS } from '@/content/home';
+import { COMPANY_GITHUB } from '@/lib/site';
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -89,7 +90,12 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
-  const { links, cta } = NAV_SLOTS;
+  const inProduct = pathname === '/hyperso' || pathname.startsWith('/hyperso/');
+  const links: ReadonlyArray<{ label: string; href: string }> = inProduct ? NAV_SLOTS.productLinks : NAV_SLOTS.links;
+  const { cta } = NAV_SLOTS;
+  const githubHref = inProduct ? 'https://github.com/sheikhmdnasrullah-dotcom/SlideIn' : COMPANY_GITHUB;
+  /* "/hyperso" is the section root, so it is current only on itself. */
+  const isCurrent = (href: string) => pathname === href || (href !== '/hyperso' && pathname.startsWith(`${href}/`));
 
   /* Keyboard: Escape closes the mobile sheet. */
   useEffect(() => {
@@ -152,8 +158,7 @@ export default function Navbar() {
               onMouseLeave={() => setHoveredHref(null)}
             >
               {links.map((link) => {
-                const isActive =
-                  pathname === link.href || pathname.startsWith(`${link.href}/`);
+                const isActive = isCurrent(link.href);
                 const isHovered = hoveredHref === link.href;
 
                 return (
@@ -203,10 +208,10 @@ export default function Navbar() {
 
             <div className="sn-actions">
               <a
-                href="https://github.com/sheikhmdnasrullah-dotcom/SlideIn"
+                href={githubHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="SlideIn Venture GitHub repository"
+                aria-label="SlideIn Venture on GitHub"
                 className={`sn-github ${FOCUS_RING}`}
               >
                 <GitHubMark size={19} />
@@ -276,8 +281,7 @@ export default function Navbar() {
 
             <div className="sn-sheet__list">
               {links.map((link, i) => {
-                const isActive =
-                  pathname === link.href || pathname.startsWith(`${link.href}/`);
+                const isActive = isCurrent(link.href);
                 return (
                   <motion.div
                     key={link.href}
@@ -309,11 +313,11 @@ export default function Navbar() {
                 transition={{ duration: 0.4, ease: EASE, delay: 0.04 * links.length }}
               >
                 <a
-                  href="https://github.com/sheikhmdnasrullah-dotcom/SlideIn"
+                  href={githubHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setOpen(false)}
-                  aria-label="SlideIn Venture GitHub repository"
+                  aria-label="SlideIn Venture on GitHub"
                   className={`sn-sheet__row ${FOCUS_RING}`}
                 >
                   <span className="sn-sheet__row-left">

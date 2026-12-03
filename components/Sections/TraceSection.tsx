@@ -120,7 +120,7 @@ export default function TraceSection() {
           <h2 className="dx-split-h">
             <span>One email for one person.</span> Every line keeps its source.
           </h2>
-          <Link href="/use-cases" className="dx-textlink">
+          <Link href="/hyperso/use-cases" className="dx-textlink">
             See use cases <ArrowRight size={15} strokeWidth={1.8} />
           </Link>
         </div>

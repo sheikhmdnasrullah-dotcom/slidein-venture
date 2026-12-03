@@ -105,7 +105,7 @@ export default function ClosingLoop() {
                 <ArrowRight size={15} strokeWidth={2} />
               </span>
             </a>
-            <Link href="/pricing" className="cl-link">
+            <Link href="/hyperso/pricing" className="cl-link">
               See pricing
             </Link>
           </div>
