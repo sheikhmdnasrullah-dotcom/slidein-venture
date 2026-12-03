@@ -33,19 +33,21 @@ import { cn } from '@/lib/utils';
 export function LogoWordmark({
   className,
   size = '20px',
+  name = 'SlideIn Venture',
 }: {
   className?: string;
   size?: string;
+  name?: string;
 }) {
   return (
     <span className={cn('wordmark', className)} style={{ fontSize: size }}>
       <span className="wordmark-name" aria-hidden>
-        SlideIn Venture
+        {name}
       </span>
       <span className="wordmark-dot" aria-hidden />
       {/* One accessible name, so a screen reader hears the brand rather than
           name and stop as two unrelated fragments. */}
-      <span className="sr-only">SlideIn Venture</span>
+      <span className="sr-only">{name}</span>
     </span>
   );
 }

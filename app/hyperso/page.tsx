@@ -8,9 +8,9 @@ import ServerBoundarySection from '@/components/Sections/ServerBoundarySection';
 import ClosingLoop from '@/components/Sections/ClosingLoop';
 
 export const metadata: Metadata = {
-  title: 'HyperSo · SlideIn Venture',
+  title: 'HyperSo',
   description:
-    'SlideIn Venture researches each customer, writes a personal email for each one, and sends at scale from your own domain.',
+    'HyperSo researches each customer, writes a personal email for each one, and sends at scale from your own domain.',
   alternates: { canonical: '/hyperso' },
 };
 

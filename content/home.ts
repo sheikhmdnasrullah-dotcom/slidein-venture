@@ -19,7 +19,7 @@ export const NAV_SLOTS = {
   links: [{ label: 'HyperSo', href: '/hyperso' }],
   /* Inside the HyperSo section its own pages join it. */
   productLinks: [
-    { label: 'HyperSo', href: '/hyperso' },
+    { label: 'Home', href: '/' },
     { label: 'Use cases', href: '/hyperso/use-cases' },
     { label: 'Pricing', href: '/hyperso/pricing' },
   ],

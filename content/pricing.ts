@@ -1,5 +1,5 @@
 export const META = {
-  title: 'Pricing · SlideIn Venture',
+  title: 'Pricing · HyperSo',
   description: "We’ll manage your outreach emails every month, at a price that follows your volume.",
 } as const;
 

@@ -20,7 +20,7 @@ import {
   useTransform,
   useReducedMotion,
 } from 'framer-motion';
-import { SocialGlyph, SOCIAL_BRAND } from './SocialGlyphs';
+import SocialTile from '@/components/Contact/SocialTile';
 import type { SocialEntry } from '@/content/contact';
 import {
   PROFILE,
@@ -253,8 +253,6 @@ function SocialCard({
   delay: number;
   still: boolean;
 }) {
-  const { brand } = SOCIAL_BRAND[entry.id];
-
   return (
     <motion.div {...rise(delay, still, 10)}>
       <Link
@@ -267,12 +265,9 @@ function SocialCard({
           boxShadow: 'inset 0 1px 0 rgba(255,255,255,1), var(--scaffold-shadow-soft)',
         }}
       >
-        <div
-          className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--scaffold-surface-soft)] border border-[var(--scaffold-hairline)] transition-transform duration-300 group-hover:scale-105"
-          style={{ color: brand }}
-        >
-          <SocialGlyph id={entry.id} size={20} />
-        </div>
+        <span className="transition-transform duration-200 ease-out group-hover:scale-105">
+          <SocialTile id={entry.id} />
+        </span>
 
         <span className="text-[13px] font-medium tracking-[-0.01em] text-[var(--scaffold-muted)] transition-colors duration-300 group-hover:text-[var(--scaffold-ink)]">
           {entry.label}
@@ -308,6 +303,9 @@ export default function ContactSurface() {
             >
               {PROFILE.name}
             </motion.h1>
+            <motion.p {...rise(0.3, still)} data-testid="founder-role" className="mt-3 text-[18px] text-[var(--scaffold-ink)]">
+              {PROFILE.role}
+            </motion.p>
           </div>
 
           {/* Right Column: Connection Actions */}

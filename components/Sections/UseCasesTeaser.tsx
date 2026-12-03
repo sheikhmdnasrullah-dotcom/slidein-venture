@@ -10,6 +10,7 @@
 import '@/app/styles/home-sections.css';
 import SplitTitle from '@/components/Sections/SplitTitle';
 import Link from 'next/link';
+import Buddy from '@/components/HyperSo/Buddy';
 import { ArrowRight } from 'lucide-react';
 import { Band } from '@/components/Sections/primitives';
 import { USE_CASES } from '@/content/useCases';
@@ -20,6 +21,9 @@ export default function UseCasesTeaser() {
   return (
     <Band id="who" tone="flat">
       <div className="uw mx-auto max-w-[1272px]">
+        <div className="hs-who">
+          <Buddy pose="wave" />
+        </div>
         <SplitTitle className="sb-h" parts={['For every team that ', { mark: 'writes to its customers' }, '.']} />
         <ul className="uw-wall">
           {SHOWN.map((u, i) => (

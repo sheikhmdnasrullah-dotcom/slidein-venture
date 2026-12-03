@@ -13,6 +13,7 @@
 import '@/app/styles/home-sections.css';
 import SplitTitle from '@/components/Sections/SplitTitle';
 import Link from 'next/link';
+import Buddy from '@/components/HyperSo/Buddy';
 import { ArrowRight } from 'lucide-react';
 import { Band } from '@/components/Sections/primitives';
 import { useLive } from '@/components/Sections/TraceSection';
@@ -112,6 +113,15 @@ export default function ClosingLoop() {
         </div>
         <div className="cl-stage">
           <Dial />
+          <div className="cl-runner">
+            <div className="cl-runner__track">
+              <div className="cl-runner__seat">
+                <span className="cl-runner__up">
+                  <Buddy pose="run-turned" />
+                </span>
+              </div>
+            </div>
+          </div>
           <div className="cl-core">
             <b>Master Playbook</b>
             <span>{HOME.playbookCaptions.scene4}</span>

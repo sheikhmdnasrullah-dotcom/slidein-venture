@@ -9,6 +9,7 @@
 
 import '@/app/styles/home-sections.css';
 import Dashboard from '@/components/Dashboard/Dashboard';
+import Buddy from '@/components/HyperSo/Buddy';
 import SplitTitle from '@/components/Sections/SplitTitle';
 import { Band } from '@/components/Sections/primitives';
 import { HOME } from '@/content/home';
@@ -23,6 +24,9 @@ export default function DashboardShowcase() {
     <Band id="dashboard" tone="flat">
       <div className="dsh mx-auto max-w-[1272px]">
         <SplitTitle className="sb-h" parts={[pre, ...(at >= 0 ? [{ mark: highlight }] : []), post]} />
+        <div className="hs-seat">
+          <Buddy pose="sit" />
+        </div>
         <div className="dsh-card" data-testid="dashboard-card">
           <Dashboard />
         </div>

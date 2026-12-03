@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { HOME } from '@/content/home';
+import LiveRobot from '@/components/HyperSo/LiveRobot';
 import { BAND_DISORDER } from '@/content/stages';
 
 const WORDS = ['needs', 'behavior', 'intent'] as const;
@@ -210,6 +211,7 @@ export default function Hero() {
       <div className="hm-hero__grid">
         <Headline />
       </div>
+      <LiveRobot className="hs-live--hero" />
       <span className="hm-cue" aria-hidden="true" />
 
     </section>

@@ -2,15 +2,16 @@
 
 /**
  * SERVER BOUNDARY: a diagram you can read in one look.
- * Inside the box (your server): your customers and SlideIn running next to them,
+ * Inside the box (your server): your customers and HyperSo running next to them,
  * with data moving between the two. On the box's edge: a lock. Outside: the
- * SlideIn team, held at the edge, with no access. Words are the site's own; the
+ * HyperSo team, held at the edge, with no access. Words are the site's own; the
  * line under the title is the first of the send rules in content/useCases.ts.
  */
 
 import '@/app/styles/home-sections.css';
 import SplitTitle from '@/components/Sections/SplitTitle';
 import { Lock } from 'lucide-react';
+import Buddy from '@/components/HyperSo/Buddy';
 import { Band } from '@/components/Sections/primitives';
 import { LogoWordmark } from '@/components/Brand/Logo';
 import { useLive } from '@/components/Sections/TraceSection';
@@ -48,7 +49,7 @@ function Scene() {
         </div>
 
         <div className="sb-app">
-          <LogoWordmark size="28px" />
+          <LogoWordmark size="28px" name="HyperSo" />
           <span className="sb-run">
             <i /> Running
           </span>
@@ -64,7 +65,7 @@ function Scene() {
       </div>
 
       <div className="sb-out">
-        <b>SlideIn Venture team</b>
+        <b>HyperSo team</b>
         <span className="sb-no">No access</span>
       </div>
     </div>
@@ -79,6 +80,7 @@ export default function ServerBoundarySection() {
         <div className="sb-head">
           <SplitTitle className="sb-h" parts={['We ', { mark: 'never' }, ' see your database.']} />
           <p className="sb-lead">{SEND_RULES[0]}</p>
+          <Buddy pose="stand" />
         </div>
         <Scene />
       </div>
