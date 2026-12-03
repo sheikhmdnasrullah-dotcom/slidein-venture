@@ -100,7 +100,7 @@ export const WORKFLOW_CAPTIONS: StoryCaptionCue[] = [
  * module. `step` receives the 1-based stage number (1..7).
  */
 export const STORY_CHROME = {
-  title: 'How SlideIn Works',
+  title: 'How SlideIn Venture Works',
   step: (n: number) => `Step 0${n} / 07`,
   overview: 'System Overview',
 } as const;

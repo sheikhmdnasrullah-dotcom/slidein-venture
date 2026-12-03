@@ -80,7 +80,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Loan files and current rates", "Refinance calculator visits", "Applications that stopped halfway", "Loan anniversaries"],
     research:
-      "For each borrower, SlideIn checks their public presence for a life change that matters to a loan: a new job, a bigger family, a home they listed.",
+      "For each borrower, SlideIn Venture checks their public presence for a life change that matters to a loan: a new job, a bigger family, a home they listed.",
     person: {
       who: "Sarah, a borrower in Ohio",
       signals: ["Used your refinance calculator three times this week", "Her loan is four years old", "Recently posted about a new job"],
@@ -100,7 +100,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Your CRM and past deals", "Fixed-term end dates", "Lender panel and current products", "Notes from client calls"],
     research:
-      "SlideIn looks at each client’s public presence for changes a lender would care about: a move, a new business, a second property.",
+      "SlideIn Venture looks at each client’s public presence for changes a lender would care about: a move, a new business, a second property.",
     person: {
       who: "David, a past client",
       signals: ["His fixed term ends in March", "He registered a new limited company last month", "He asked about buy-to-let on your last call"],
@@ -120,7 +120,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Customer and account records", "Purchase history", "Product usage", "Support tickets"],
     research:
-      "SlideIn looks up each customer’s company and role in public: hiring, new offices, launches, recent news.",
+      "SlideIn Venture looks up each customer’s company and role in public: hiring, new offices, launches, recent news.",
     person: {
       who: "Natalie, operations lead at a client company",
       signals: ["Her team opened a second office this month", "Seat count up 40% since spring", "Two support tickets about user setup"],
@@ -140,7 +140,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Policies and renewal dates", "Claims history", "Household details clients shared", "Quotes that never closed"],
     research:
-      "SlideIn checks each client’s public presence for a life change: a home they bought, a new business, a teenager who just started driving.",
+      "SlideIn Venture checks each client’s public presence for a life change: a home they bought, a new business, a teenager who just started driving.",
     person: {
       who: "Maria, a client for six years",
       signals: ["Her home policy renews on the 14th", "Her address changed on a public record", "She added a teenage driver last month"],
@@ -160,7 +160,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Leads and enquiries", "Saved searches and viewings", "Past clients and sale dates", "Current listings"],
     research:
-      "SlideIn looks at each person’s public presence for intent: a job move to the area, a growing family, a home they listed with someone else.",
+      "SlideIn Venture looks at each person’s public presence for intent: a job move to the area, a growing family, a home they listed with someone else.",
     person: {
       who: "James and Lena, buyers",
       signals: ["Saved two homes near Oak Park last month", "Asked about gardens on a viewing", "James started a job nearby in September"],
@@ -180,7 +180,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Orders and returns", "Carts and wishlists", "Browsing on your store", "Reviews customers left"],
     research:
-      "SlideIn studies each shopper’s buying behavior and the public reviews they’ve written to understand their taste and size.",
+      "SlideIn Venture studies each shopper’s buying behavior and the public reviews they’ve written to understand their taste and size.",
     person: {
       who: "Tom, a repeat customer",
       signals: ["Left the olive jacket in medium in his cart", "Bought two jackets from you last winter", "Reviewed one as 'runs small'"],
@@ -200,7 +200,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Signups and trial data", "Product events", "Plan history", "Support threads"],
     research:
-      "SlideIn looks up each user’s company and role in public to understand what they’re building and why they signed up.",
+      "SlideIn Venture looks up each user’s company and role in public to understand what they’re building and why they signed up.",
     person: {
       who: "Leo, CTO at a 20-person agency",
       signals: ["Started a data import on Tuesday and stopped at step two", "His agency just announced a CRM migration", "Trial ends in five days"],
@@ -220,7 +220,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Client accounts and contracts", "Past projects and results", "Meeting notes", "Contract end dates"],
     research:
-      "SlideIn follows each client’s public news: product launches, funding, new leadership, new markets.",
+      "SlideIn Venture follows each client’s public news: product launches, funding, new leadership, new markets.",
     person: {
       who: "A retail client you ran a campaign for in spring",
       signals: ["Announced a new product line this week", "Your spring campaign wrapped last month", "Their new marketing head started in October"],
@@ -240,11 +240,11 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Accounts and product holdings", "Transaction patterns", "Relationship manager notes", "Contact consent"],
     research:
-      "Running on your own servers, SlideIn reviews each business client’s public footprint: expansion, hiring, new markets. Customer data never leaves your bank.",
+      "Running on your own servers, SlideIn Venture reviews each business client’s public footprint: expansion, hiring, new markets. Customer data never leaves your bank.",
     person: {
       who: "A garment exporter banking with you",
       signals: ["Payroll runs doubled since spring", "Opened a second factory, per public filings", "Pays suppliers abroad every month"],
-      offer: "Payroll automation and trade services. SlideIn never makes credit decisions.",
+      offer: "Payroll automation and trade services. SlideIn Venture never makes credit decisions.",
     },
   },
   {
@@ -260,7 +260,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Core banking records", "Product holdings", "App, card and branch activity", "Consent records"],
     research:
-      "SlideIn looks only at what each customer does with your bank, with their consent: app, card, website and branch. It never tracks people across the internet.",
+      "SlideIn Venture looks only at what each customer does with your bank, with their consent: app, card, website and branch. It never tracks people across the internet.",
     person: {
       who: "A salaried customer in Dhaka",
       signals: ["Checked car loans around Tk 15 lakh last week", "Salary has arrived on time for a year", "Agreed to product emails"],
@@ -280,7 +280,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Transactions and top-ups", "Bill payments", "Merchant payments", "Consent records"],
     research:
-      "SlideIn studies each user’s routine inside your app, and only that, to find a feature that would save them time or money.",
+      "SlideIn Venture studies each user’s routine inside your app, and only that, to find a feature that would save them time or money.",
     person: {
       who: "Emma, a user in Chattogram",
       signals: ["Pays the same electricity bill by hand every month", "Pays a day late about half the time", "Has never used scheduled payments"],
@@ -294,7 +294,7 @@ export const USE_CASES: UseCase[] = [
       "Good repayers and half-finished applications are already in your records. Both deserve a careful, honest next step, not a blast.",
     data: ["Loan and repayment history", "Unfinished applications", "Customer service notes", "Consent records"],
     research:
-      "SlideIn looks at each person’s activity with you, with consent, to understand what they were trying to do and where they stopped.",
+      "SlideIn Venture looks at each person’s activity with you, with consent, to understand what they were trying to do and where they stopped.",
     person: {
       who: "Kevin, an applicant",
       signals: ["Stopped at the documents step on Monday", "Opened the app twice since", "Applied for a laptop loan"],
@@ -308,7 +308,7 @@ export const USE_CASES: UseCase[] = [
       "Usage tells you who is outgrowing a plan and who is about to leave. The offer they get is usually the same one everyone gets.",
     data: ["Plans and bills", "Data and minute usage", "Top-ups", "Contract end dates"],
     research:
-      "SlideIn studies each customer’s usage with you, with consent, and finds the plan that actually fits how they use their phone.",
+      "SlideIn Venture studies each customer’s usage with you, with consent, and finds the plan that actually fits how they use their phone.",
     person: {
       who: "Jason, a prepaid customer",
       signals: ["Topped up data four times this month", "Uses most data on weekday evenings", "Has been with you for three years"],
@@ -328,7 +328,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Policies across lines", "Claims and renewals", "Service history", "Consent records"],
     research:
-      "Inside your environment, SlideIn reviews each policyholder’s activity with you for a life change, like a new address or a new car on file.",
+      "Inside your environment, SlideIn Venture reviews each policyholder’s activity with you for a life change, like a new address or a new car on file.",
     person: {
       who: "A customer with car cover only",
       signals: ["Updated their address last month", "Car policy renews in six weeks", "No home cover on file"],
@@ -348,7 +348,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Appointment history", "Departments visited", "Follow-up schedules", "Consent records"],
     research:
-      "SlideIn reviews each patient’s visits with you, with consent. Medical records never leave your servers, and it never targets anyone by a sensitive condition.",
+      "SlideIn Venture reviews each patient’s visits with you, with consent. Medical records never leave your servers, and it never targets anyone by a sensitive condition.",
     person: {
       who: "Mr. Dawson, an outpatient",
       signals: ["Last check-up was in May", "His doctor asked for a six-month follow-up", "Prefers morning appointments"],
@@ -368,7 +368,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Loyalty purchases", "Store visits", "Basket patterns", "Consent records"],
     research:
-      "SlideIn reads each member’s buying rhythm with you: what they buy, how often, and at which branch.",
+      "SlideIn Venture reads each member’s buying rhythm with you: what they buy, how often, and at which branch.",
     person: {
       who: "A family in Gulshan",
       signals: ["Buys the 5 kg rice bag about once a month", "Shops at the Gulshan branch on Fridays", "Last rice purchase was 26 days ago"],
@@ -388,7 +388,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Test history and report dates", "Referring doctors", "Home collection requests", "Consent records"],
     research:
-      "SlideIn reviews each patient’s tests with you, with consent, to see what their doctor asked for and when it’s due.",
+      "SlideIn Venture reviews each patient’s tests with you, with consent, to see what their doctor asked for and when it’s due.",
     person: {
       who: "A patient referred by Dr. Mercer",
       signals: ["Doctor asked for a repeat test after three months", "First test was three months ago this week", "Used home sample collection last time"],
@@ -402,7 +402,7 @@ export const USE_CASES: UseCase[] = [
       "A few large buyers, each across a border, each on their own season. Miss one buyer’s reorder window and the order goes to someone else.",
     data: ["Buyer accounts", "Order and shipment history", "Product specs and costings", "Production capacity"],
     research:
-      "SlideIn follows each buyer’s public news: new stores, new seasons, sourcing announcements.",
+      "SlideIn Venture follows each buyer’s public news: new stores, new seasons, sourcing announcements.",
     person: {
       who: "A European fashion buyer",
       signals: ["Reordered knit tops in early September last year", "Announced new stores opening in October", "Your knitwear line has slots this month"],
@@ -422,7 +422,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Orders and reservations", "Delivery history", "Feedback", "Consent records"],
     research:
-      "SlideIn reads each guest’s habits with you and the public reviews they’ve written to learn what they love.",
+      "SlideIn Venture reads each guest’s habits with you and the public reviews they’ve written to learn what they love.",
     person: {
       who: "Jenna, a regular",
       signals: ["Booked Friday dinner most weeks this month", "Always orders the grilled fish", "Wrote a review praising the window tables"],
@@ -442,7 +442,7 @@ export const USE_CASES: UseCase[] = [
     },
     data: ["Customer records across group companies, where sharing is allowed", "Purchases and contracts", "Service history", "Consent records"],
     research:
-      "SlideIn looks at each customer’s activity across the group, with consent, to find a need another group company can meet.",
+      "SlideIn Venture looks at each customer’s activity across the group, with consent, to find a need another group company can meet.",
     person: {
       who: "A customer of your housing company",
       signals: ["Financed a flat with your housing company", "Handover is next month", "No home insurance on file anywhere in the group"],

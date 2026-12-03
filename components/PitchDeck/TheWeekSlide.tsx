@@ -165,7 +165,7 @@ export default function TheWeekSlide() {
             ))}
           </span>
           <span className="text-[10.5px] font-extrabold" style={{ color: 'var(--on-surface)' }}>
-            SlideIn Content Calendar
+            SlideIn Venture Content Calendar
           </span>
           {/* date range */}
           <span className="ml-auto text-[8.5px] font-bold tabular-nums" style={{ color: 'var(--muted)' }}>

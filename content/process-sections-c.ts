@@ -37,7 +37,7 @@ export const CLIENT_WORK = {
     { no: '03', name: 'Recording, paused for now', detail: 'The weekly recording session is paused while the Content Engine is paused. No camera time is needed to run the current machine.' },
   ],
   slideinNote:
-    'Everything else is SlideIn: all infrastructure, all research, all execution across phases 1, 3, 4, 5, and 6.',
+    'Everything else is SlideIn Venture: all infrastructure, all research, all execution across phases 1, 3, 4, 5, and 6.',
 } as const;
 
 export const WHO_FOR = {

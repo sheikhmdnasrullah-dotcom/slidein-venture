@@ -428,7 +428,7 @@ function FooterBar() {
     <div className="relative z-10 flex items-center justify-between gap-4 border-t border-[var(--rule)] px-5 py-2 md:px-10">
       <span className="flex items-baseline gap-1.5">
         <MonoTag className="text-[var(--muted)]">+</MonoTag>
-        <MonoTag className="text-[var(--muted)]">SlideIn OS · v2.4.1</MonoTag>
+        <MonoTag className="text-[var(--muted)]">SlideIn Venture OS · v2.4.1</MonoTag>
       </span>
 
       <div className="hidden items-center gap-3 sm:flex">

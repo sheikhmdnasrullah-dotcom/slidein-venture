@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import UseCasesSection from '@/components/Sections/UseCasesSection';
 
 export const metadata: Metadata = {
-  title: 'Use cases · SlideIn',
-  description: 'How SlideIn fits each industry.',
+  title: 'Use cases · SlideIn Venture',
+  description: 'How SlideIn Venture fits each industry.',
 };
 
 /** USE CASES: its own page in the nav. One tile per industry; each opens a five-slide article. */

@@ -435,7 +435,7 @@ function Outline({
           <ol>
             {nodesFor(track).map((node) => (
               <li key={node.id}>
-                {node.label} — {node.owner === 'client' ? 'you' : 'SlideIn'}
+                {node.label} — {node.owner === 'client' ? 'you' : 'SlideIn Venture'}
               </li>
             ))}
           </ol>

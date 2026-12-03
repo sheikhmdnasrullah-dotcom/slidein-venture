@@ -64,7 +64,7 @@ function Scene() {
       </div>
 
       <div className="sb-out">
-        <b>SlideIn team</b>
+        <b>SlideIn Venture team</b>
         <span className="sb-no">No access</span>
       </div>
     </div>

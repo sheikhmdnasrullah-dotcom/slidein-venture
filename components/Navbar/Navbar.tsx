@@ -6,8 +6,8 @@
  * Designed with the typographic restraint and tactile precision of Linear,
  * Stripe, Apple, and Vercel:
  *  - Balanced 72px header aligned to the 1200px structural container
- *  - Preserves the SlideIn wordmark lockup (`LogoWordmark`) with optical
- *    baseline alignment and signature hover period motion
+ *  - Full "SlideIn Venture" wordmark on the homepage; the S monogram on
+ *    every other route, so the small mark gets preference site-wide
  *  - Switzer 500 link typography (14.5px, -0.012em tracking) with a shared
  *    gliding hover capsule and a 1.5px brand-orange active baseline bar
  *  - Tactile hardware-keycap `Connect` CTA with an integrated launch well
@@ -20,6 +20,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LogoWordmark } from '@/components/Brand/Logo';
+import { MonogramMark } from '@/components/Brand/MonogramMark';
 import { TextSlot } from '@/components/Hero/Skeleton';
 import { NAV_SLOTS } from '@/content/home';
 
@@ -134,7 +135,14 @@ export default function Navbar() {
             className={`sn-brand group ${FOCUS_RING}`}
             onClick={() => setOpen(false)}
           >
-            <LogoWordmark size="24px" />
+            {pathname === '/' ? (
+              <LogoWordmark size="24px" />
+            ) : (
+              <>
+                <MonogramMark size={26} />
+                <span className="sr-only">SlideIn Venture</span>
+              </>
+            )}
           </Link>
 
           {/* Right — Desktop Navigation Track + Utility & CTA Cluster */}
@@ -198,7 +206,7 @@ export default function Navbar() {
                 href="https://github.com/sheikhmdnasrullah-dotcom/SlideIn"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="SlideIn GitHub repository"
+                aria-label="SlideIn Venture GitHub repository"
                 className={`sn-github ${FOCUS_RING}`}
               >
                 <GitHubMark size={19} />
@@ -247,7 +255,14 @@ export default function Navbar() {
                 className={`sn-brand ${FOCUS_RING}`}
                 onClick={() => setOpen(false)}
               >
-                <LogoWordmark size="22px" />
+                {pathname === '/' ? (
+                  <LogoWordmark size="22px" />
+                ) : (
+                  <>
+                    <MonogramMark size={24} />
+                    <span className="sr-only">SlideIn Venture</span>
+                  </>
+                )}
               </Link>
               <button
                 type="button"
@@ -298,7 +313,7 @@ export default function Navbar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setOpen(false)}
-                  aria-label="SlideIn GitHub repository"
+                  aria-label="SlideIn Venture GitHub repository"
                   className={`sn-sheet__row ${FOCUS_RING}`}
                 >
                   <span className="sn-sheet__row-left">

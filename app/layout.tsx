@@ -1,32 +1,49 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar/Navbar";
+import Footer from "@/components/Footer/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { IntercomMessenger } from "@/components/IntercomMessenger";
 
 import BackgroundWallpaper from "@/components/BackgroundWallpaper/BackgroundWallpaper";
 import { displayFace } from "./fonts";
 import { cn } from "@/lib/utils";
+import { COMPANY_DESCRIPTION, COMPANY_TAGLINE, SITE_ORIGIN, SOCIAL_LINKS } from "@/lib/site";
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${SITE_ORIGIN}/#organization`,
+  name: "SlideIn Venture",
+  url: SITE_ORIGIN,
+  logo: `${SITE_ORIGIN}/brand/slidein-venture-monogram-512.png`,
+  description: COMPANY_DESCRIPTION,
+  slogan: COMPANY_TAGLINE,
+  sameAs: SOCIAL_LINKS.map((link) => link.href),
+};
 
 export const metadata: Metadata = {
-  title: "SlideIn",
+  metadataBase: new URL(SITE_ORIGIN),
+  openGraph: { images: [{ url: "/brand/website-og-image-1200x630.png", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image", site: "@SlideIn_Venture", images: ["/brand/website-og-image-1200x630.png"] },
+  title: "SlideIn Venture",
   description:
-    "SlideIn researches each customer, writes a personal email for each one, and sends at scale from your own domain.",
+    "SlideIn Venture researches each customer, writes a personal email for each one, and sends at scale from your own domain.",
   /* Brand icons live in /public (source + build: brand/favicon). Declared here, once, so
      there is no second favicon source: app/icon.svg was removed on purpose.
-     ?v= busts browser favicon caches that still hold the old wordmark chip. */
+     ?v= busts browser favicon caches that still hold the old ribbon chip. */
   icons: {
     icon: [
-      { url: "/favicon.svg?v=2", type: "image/svg+xml" },
-      { url: "/favicon-32x32.png?v=2", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-16x16.png?v=2", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-96x96.png?v=2", sizes: "96x96", type: "image/png" },
-      { url: "/favicon.ico?v=2", sizes: "48x48" },
+      { url: "/favicon.svg?v=3", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png?v=3", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png?v=3", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-96x96.png?v=3", sizes: "96x96", type: "image/png" },
+      { url: "/favicon.ico?v=3", sizes: "48x48" },
     ],
-    apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png?v=3", sizes: "180x180", type: "image/png" }],
   },
-  manifest: "/site.webmanifest?v=2",
-  appleWebApp: { title: "SlideIn" },
+  manifest: "/site.webmanifest?v=3",
+  appleWebApp: { title: "SlideIn Venture" },
 };
 
 /* One theme, so one colour. This is the paper the page is made of — it tells
@@ -80,16 +97,13 @@ export default function RootLayout({
           from top to bottom — it flattened every band it crossed. Ambient
           light now belongs to the section that is the light source. */}
       <body className="antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <BackgroundWallpaper />
         <SmoothScroll />
         <IntercomMessenger />
         <Navbar />
         <main className="relative z-[1]">{children}</main>
-        {/* No footer. The terminal band — wordmark, link columns, the consent
-            line and the copyright bar — was unmounted by decision, not
-            deleted: components/Footer/Footer.tsx stays in the codebase and
-            mounting it again here restores it on every route. Every page now
-            ends where its own content ends. */}
+        <Footer />
       </body>
     </html>
   );

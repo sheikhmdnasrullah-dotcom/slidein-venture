@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Portfolio · SlideIn',
+  title: 'Portfolio · SlideIn Venture',
   description: 'Full podcast productions, guest appearances and short-form cuts.',
 };
 

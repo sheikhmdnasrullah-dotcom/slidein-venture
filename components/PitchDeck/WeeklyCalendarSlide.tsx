@@ -169,7 +169,7 @@ export default function WeeklyCalendarSlide() {
           <span className="flex gap-1.5" aria-hidden>
             <span className="w-2 h-2 rounded-full bg-[var(--rule)]" /><span className="w-2 h-2 rounded-full bg-[var(--rule)]" /><span className="w-2 h-2 rounded-full bg-[var(--rule)]" />
           </span>
-          <span className="text-[10.5px] font-extrabold text-[var(--on-surface)]">SlideIn Content Calendar</span>
+          <span className="text-[10.5px] font-extrabold text-[var(--on-surface)]">SlideIn Venture Content Calendar</span>
           <span className="hidden md:flex items-center gap-1 rounded-full bg-[var(--accent-vivid)]/[0.07] border border-[var(--accent-vivid)]/25 px-2 py-0.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-vivid)] wc-blink" />
             <span className="text-[7px] font-bold tracking-[0.12em] text-[var(--color-ember)] uppercase">Built automatically after each recording</span>

@@ -206,7 +206,7 @@ export function CaptionBand({ cue, localTime, captionsVisible }: Props) {
           contribute a line — an empty cue contributes nothing, so the
           screen reader is never handed a blank bullet. */}
       <div className="sr-only">
-        <h4>SlideIn Story Transcript</h4>
+        <h4>SlideIn Venture Story Transcript</h4>
         {SCENES.map((sc) => {
           const said = sc.cues.map((c) => c.text).filter(Boolean);
           if (said.length === 0) return null;

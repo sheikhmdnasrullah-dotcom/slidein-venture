@@ -184,7 +184,7 @@ export function StoryModal({ open, onClose, triggerRef }: Props) {
             role="dialog"
             data-lenis-prevent
             aria-modal="true"
-            aria-label="How SlideIn Works Video Walkthrough"
+            aria-label="How SlideIn Venture Works Video Walkthrough"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}

@@ -14,7 +14,7 @@ export const CALENDAR_URL =
   'https://calendar.notion.so/meet/nasrullah_tanim/schedule';
 
 export const HERO = {
-  eyebrow: 'The SlideIn machine',
+  eyebrow: 'The SlideIn Venture machine',
   title: 'How we build it',
   story:
     'We build your entire acquisition machine in six phases. Phases 2 to 5 run in parallel. Everything converges on held meetings on your calendar.',

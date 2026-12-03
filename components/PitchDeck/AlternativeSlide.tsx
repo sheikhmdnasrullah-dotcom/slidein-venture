@@ -322,7 +322,7 @@ export default function AlternativeSlide() {
           transition={{ duration: 0.55, ease: EASE, delay: 1.2 }}
         >
           <div className="row-start-1 pb-5">
-            <ColumnHead accent colors={colors}>SlideIn</ColumnHead>
+            <ColumnHead accent colors={colors}>SlideIn Venture</ColumnHead>
           </div>
 
           <div className="row-start-2">

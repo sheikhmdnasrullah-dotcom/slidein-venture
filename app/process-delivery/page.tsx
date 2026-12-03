@@ -9,7 +9,7 @@ import { ClientWork, Guardrails, Numbers, WhoFor } from '@/components/Delivery/D
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
-  title: 'How we build it · SlideIn',
+  title: 'How we build it · SlideIn Venture',
   description: DELIVERY_META.description,
 };
 

@@ -1,10 +1,10 @@
 {
-  "name": "SlideIn",
-  "short_name": "SlideIn",
+  "name": "SlideIn Venture",
+  "short_name": "SlideIn Venture",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F6F4F0",
-  "theme_color": "#F6F4F0",
+  "theme_color": "#FF6E29",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",

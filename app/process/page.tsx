@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import ProcessTimeline from '@/components/ProcessBook/ProcessTimeline';
 
 export const metadata: Metadata = {
-  title: 'How it works · SlideIn',
+  title: 'How it works · SlideIn Venture',
   description: 'The complete step by step process for content production and outreach.',
 };
 

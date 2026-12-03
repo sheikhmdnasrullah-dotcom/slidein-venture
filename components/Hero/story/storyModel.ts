@@ -221,7 +221,7 @@ export function dossierPos(g: Geometry, tx: number, ty: number): Pt {
    then the result. Plain words; the lead names the beat. */
 export const CAPTIONS = [
   { lead: 'The problem.', text: 'What you know about your customers is scattered across files, tools and people.' },
-  { lead: 'One playbook.', text: 'SlideIn pulls it into one place it can work from.' },
+  { lead: 'One playbook.', text: 'SlideIn Venture pulls it into one place it can work from.' },
   { lead: 'Configure.', text: 'You set your offers, your ideal customer and your rules once.' },
   { lead: 'Discover.', text: 'It finds people who fit, from your own records and lawful sources.' },
   { lead: 'Research.', text: 'It reads what each person has said in public and keeps the source of every fact.' },

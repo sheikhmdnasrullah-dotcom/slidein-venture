@@ -1,8 +1,21 @@
 import Link from 'next/link';
 import { Section } from '@/components/Section';
-import { LogoWordmark } from '@/components/Brand/Logo';
+import { MonogramMark } from '@/components/Brand/MonogramMark';
 import { CornerBrackets } from '@/components/System/System';
 import { Text, Eyebrow } from '@/components/Type/Type';
+import { SITE_ORIGIN, SOCIAL_LINKS } from '@/lib/site';
+import { SocialGlyph, SOCIAL_BRAND } from '@/components/Contact/SocialGlyphs';
+import type { SocialId } from '@/content/contact';
+
+const SOCIAL_IDS: Record<string, SocialId> = {
+  LinkedIn: 'linkedin',
+  YouTube: 'youtube',
+  Instagram: 'instagram',
+  GitHub: 'github',
+  X: 'x',
+  Facebook: 'facebook',
+  Crunchbase: 'crunchbase',
+};
 
 const CALENDAR_URL =
   'https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ1V3_WMuJIp2gvHKgyE0NG_acjZ4zVGaeOJrQU';
@@ -37,7 +50,8 @@ export default function Footer() {
             href="/"
             className="inline-flex w-fit items-center rounded-sm outline-none transition-opacity duration-300 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-2)]"
           >
-            <LogoWordmark size="20px" />
+            <MonogramMark size={22} />
+            <span className="sr-only">SlideIn Venture</span>
           </Link>
           <span
             aria-hidden
@@ -97,12 +111,42 @@ export default function Footer() {
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Text variant="small" text={`© ${new Date().getFullYear()} SlideIn Venture. All rights reserved.`} />
-            <FooterLink href="/terms">Terms and Conditions</FooterLink>
           </div>
           <Text
             variant="small"
             text="We only contact people who match a brief you approve. Every email carries a working unsubscribe, and a no is permanent."
           />
+          <ul className="flex flex-wrap items-center gap-2 pt-1">
+            <li>
+              <a
+                href={SITE_ORIGIN}
+                aria-label="SlideIn Venture website"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--rule-strong)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ring)]"
+              >
+                <span className="inline-flex" style={{ color: SOCIAL_BRAND.website.brand }}>
+                  <SocialGlyph id="website" size={16} />
+                </span>
+              </a>
+            </li>
+            {SOCIAL_LINKS.map((link) => {
+              const id = SOCIAL_IDS[link.label];
+              return (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`SlideIn Venture on ${link.label}`}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--rule-strong)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ring)]"
+                  >
+                    <span className="inline-flex" style={{ color: SOCIAL_BRAND[id].brand }}>
+                      <SocialGlyph id={id} size={16} />
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
         <span

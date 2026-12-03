@@ -16,8 +16,8 @@
  * AA-safe orange, set on the baseline like a period. At rest it reads
  * "SlideIn." — confident, finished. On hover the stop re-performs its
  * namesake: it slides in from behind the `n` and comes to rest. One gesture,
- * one decision, nothing else moves. The "Venture" qualifier and the letterpress
- * breathing motion it used to carry were retired with it.
+ * one decision, nothing else moves. The full name, "SlideIn Venture", is
+ * restored in this same type role; the letterpress breathing motion stays retired.
  *
  * All typographic decisions live in the `.wordmark*` role in
  * app/styles/type.css. Nothing here carries a value.
@@ -40,12 +40,12 @@ export function LogoWordmark({
   return (
     <span className={cn('wordmark', className)} style={{ fontSize: size }}>
       <span className="wordmark-name" aria-hidden>
-        SlideIn
+        SlideIn Venture
       </span>
       <span className="wordmark-dot" aria-hidden />
       {/* One accessible name, so a screen reader hears the brand rather than
           name and stop as two unrelated fragments. */}
-      <span className="sr-only">SlideIn</span>
+      <span className="sr-only">SlideIn Venture</span>
     </span>
   );
 }

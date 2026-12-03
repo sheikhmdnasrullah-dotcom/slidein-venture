@@ -69,7 +69,7 @@ function SlideWhy({ uc, active = false }: { uc: UseCase; active?: boolean }) {
     <div className="uc-s uc-s--why">
       <div className="uc-s__main">
         <h3 id="uc-title" className="uc-h1">
-          <span style={{ color: MUTED }}>SlideIn for </span>
+          <span style={{ color: MUTED }}>SlideIn Venture for </span>
           {uc.name}
         </h3>
         <p className="uc-lead">{uc.situation}</p>

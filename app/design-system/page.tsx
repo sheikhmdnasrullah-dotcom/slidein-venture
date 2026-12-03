@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 
 export const metadata: Metadata = {
-  title: 'Design system · SlideIn',
+  title: 'Design system · SlideIn Venture',
   robots: { index: false, follow: false },
 };
 

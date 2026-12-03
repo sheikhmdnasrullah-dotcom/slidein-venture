@@ -39,7 +39,15 @@ export const EMAILS: EmailEntry[] = [
   { id: 'social', address: 'hello@tanim.social' },
 ];
 
-export type SocialId = 'linkedin' | 'github' | 'website';
+export type SocialId =
+  | 'linkedin'
+  | 'youtube'
+  | 'instagram'
+  | 'github'
+  | 'x'
+  | 'facebook'
+  | 'crunchbase'
+  | 'website';
 
 export interface SocialEntry {
   id: SocialId;

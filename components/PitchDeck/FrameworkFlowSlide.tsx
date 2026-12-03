@@ -145,7 +145,7 @@ type SplitRow = { owner: string; title: string; icon: IconKind; mine?: boolean }
 const CONTENT_INPUT: { id: string; rows: [SplitRow, SplitRow] } = {
   id: 'c-input',
   rows: [
-    { owner: 'SlideIn', title: 'Ideation & Script', icon: 'script' },
+    { owner: 'SlideIn Venture', title: 'Ideation & Script', icon: 'script' },
     { owner: 'You', title: 'You Record', icon: 'video', mine: true },
   ],
 };
@@ -159,7 +159,7 @@ const OUTREACH_INPUT: { id: string; rows: [SplitRow, SplitRow] } = {
   id: 'o-input',
   rows: [
     { owner: 'You', title: 'We Discuss Your ICP', icon: 'tell', mine: true },
-    { owner: 'SlideIn', title: 'Ideal Client Research', icon: 'target' },
+    { owner: 'SlideIn Venture', title: 'Ideal Client Research', icon: 'target' },
   ],
 };
 

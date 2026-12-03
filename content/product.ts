@@ -300,7 +300,7 @@ export const NAV = {
   /* The open-source repo behind the product. One icon in the nav, on every
      page, so a visitor who wants to run the system themselves can clone it. */
   openSource: {
-    label: 'SlideIn on GitHub — open source',
+    label: 'SlideIn Venture on GitHub — open source',
     href: 'https://github.com/sheikhmdnasrullah-dotcom/SlideIn',
   },
 } as const;
