@@ -358,6 +358,70 @@ const SETS: Record<PropSet, (k: Kit) => Draw> = {
       book.children.forEach((c) => c.updateMatrix());
     };
   },
+  /* ── signs of a feeling: eyes alone are easy to misread, so each one gets something to see ── */
+  alarm: ({ part }) => {
+    const mark = part([0.86, 2.3, 0.2]); add(mark, box(0.13, 0.36, 0.1, C.orange, 0.06), [0, 0.1, 0]); add(mark, ball(0.075, C.orange), [0, -0.21, 0]);
+    const drops = [-1, 1].map((side) => { const o = part([0, 0, 0]); const m = glow('#8FD0DA', 0.95); add(o, ball(0.065, m)); add(o, mesh(new THREE.ConeGeometry(0.055, 0.13, 16), m), [0, 0.085, 0]); return { o, side }; });
+    return (u, _w, t) => {
+      mark.scale.setScalar(pop(u, 0.05, 0.3)); mark.rotation.z = -0.18 + Math.sin(t * 30) * 0.05;
+      drops.forEach((d, i) => { const k = (u * 1.15 + i * 0.5) % 1; d.o.position.set(d.side * (0.66 + k * 0.38), 1.72 + Math.sin(k * Math.PI) * 0.28 - k * 0.36, 0.45); d.o.rotation.z = -d.side * (0.5 + k); d.o.scale.setScalar(u > 0.15 ? 1 - k * 0.55 : 0); });
+    };
+  },
+  rain: ({ part }) => {
+    const cloud = part([0, 2.45, 0.1]);
+    ([[-0.3, 0, 0.2], [0, 0.1, 0.28], [0.31, 0, 0.2], [0.05, -0.04, 0.24]] as V3[]).forEach(([x, y, r]) => add(cloud, ball(r, C.grey), [x, y, 0]));
+    const drops = Array.from({ length: 9 }, (_, i) => { const o = part([0, 0, 0]); add(o, box(0.035, 0.12, 0.035, glow('#6FB7C4', 0.85), 0.017)); return { o, x: -0.45 + (i % 5) * 0.22 + (i > 4 ? 0.11 : 0), at: (i * 0.37) % 1 }; });
+    return (u, _w, t) => {
+      cloud.scale.setScalar(pop(u, 0.1, 0.5) * 0.78); cloud.position.x = Math.sin(t * 1.3) * 0.08;
+      drops.forEach((d) => { const k = (t * 0.9 + d.at) % 1; d.o.position.set(d.x * 0.85 + cloud.position.x, 2.3 - k * 0.45, 0.42); d.o.scale.setScalar(u > 0.5 ? 1 - k * 0.5 : 0); });
+    };
+  },
+  dots: ({ part }) => {
+    const dots = [0, 1, 2].map((i) => { const o = part([0.72 + i * 0.27, 2.12 + i * 0.1, 0.15]); add(o, ball(0.07 + i * 0.012, C.graphite)); return o; });
+    return (u) => dots.forEach((d, i) => { const k = (u % 2.4) - i * 0.4; d.scale.setScalar(k > 0 ? pop(k, 0, 0.3) : 0); });
+  },
+  /* overtime: laptop, a stack of papers that keeps growing, coffee, and a clock running away */
+  overtime: ({ part }) => {
+    const top = part([0, 0.5, 0.99], true);
+    add(top, box(0.8, 0.055, 0.46, C.silver, 0.025)); add(top, box(0.62, 0.012, 0.22, C.graphite), [0, 0.032, -0.06]);
+    const lid = add(top, group(), [0, 0.02, 0.22], [0.2, 0, 0]); add(lid, box(0.8, 0.44, 0.035, C.silver, 0.017), [0, 0.22, 0]); add(lid, rod(0.062, 0.062, 0.012, C.orange), [0, 0.23, 0.024], [Math.PI / 2, 0, 0]);
+    const stack = part([-1.32, 0.04, 0.35]);
+    const sheets = Array.from({ length: 16 }, (_, i) => add(stack, box(0.5, 0.045, 0.38, i % 4 === 3 ? C.orange : C.page, 0.01), [Math.sin(i * 2.1) * 0.035, i * 0.052, 0], [0, Math.sin(i * 1.3) * 0.2, 0]));
+    const mug = part([1.3, 0.2, 0.55]); add(mug, rod(0.17, 0.15, 0.34, C.orange)); add(mug, rod(0.145, 0.145, 0.01, C.graphite), [0, 0.172, 0]); add(mug, ring(0.1, 0.028, C.orange), [0.2, 0, 0]);
+    const steam = [0, 1, 2].map(() => { const m = glow('#B9AEA2', 0.7); const o = part([0, 0, 0]); add(o, ball(0.06, m)); return { o, m }; });
+    const clock = part([1.34, 1.95, 0]); add(clock, rod(0.28, 0.28, 0.07, C.ivory), [0, 0, 0], [Math.PI / 2, 0, 0]); add(clock, ring(0.28, 0.03, C.graphite));
+    const hands = [add(clock, group(), [0, 0, 0.055]), add(clock, group(), [0, 0, 0.062])]; add(hands[0], box(0.035, 0.2, 0.02, C.graphite), [0, 0.09, 0]); add(hands[1], box(0.045, 0.13, 0.02, C.orange), [0, 0.055, 0]);
+    return (u, w, t) => {
+      top.scale.setScalar(holding(w, 'type', 'type-b'));
+      sheets.forEach((s, i) => s.scale.setScalar(pop(u, 0.4 + i * 0.5, 0.3)));
+      mug.scale.setScalar(pop(u, 0.2));
+      steam.forEach((p, i) => { const k = (t * 0.6 + i / 3) % 1; p.o.position.set(1.3 + Math.sin(k * 6 + i) * 0.06, 0.45 + k * 0.5, 0.55); p.o.scale.setScalar(u > 0.4 ? 0.5 + k : 0); p.m.opacity = (1 - k) * 0.7; });
+      clock.scale.setScalar(pop(u, 0.3)); hands[0].rotation.z = -u * 7; hands[1].rotation.z = -u * 0.6;
+    };
+  },
+  hearts: ({ part }) => {
+    const s = new THREE.Shape(); s.moveTo(0, -0.14); s.bezierCurveTo(-0.24, 0.02, -0.15, 0.2, 0, 0.07); s.bezierCurveTo(0.15, 0.2, 0.24, 0.02, 0, -0.14);
+    const hearts = Array.from({ length: 5 }, (_, i) => { const o = part([0, 0, 0]); add(o, extrude(s, 0.07, i % 2 ? C.deep : C.orange)); return { o, side: i % 2 ? 1 : -1, at: i / 5 }; });
+    return (u, _w, t) => hearts.forEach((h, i) => { const k = (t * 0.42 + h.at) % 1; h.o.position.set(h.side * (0.72 + Math.sin(t * 2 + i) * 0.14), 1.25 + k * 1.4, 0.3); h.o.rotation.z = Math.sin(t * 3 + i) * 0.25; h.o.scale.setScalar(u > i * 0.14 ? Math.sin(k * Math.PI) * 1.25 : 0); });
+  },
+  steam: ({ part }) => {
+    const puffs = Array.from({ length: 8 }, (_, i) => { const m = glow('#C9BDB0', 0.85); const o = part([0, 0, 0]); add(o, ball(0.12, m)); return { o, m, side: i % 2 ? 1 : -1, at: (i >> 1) / 4 }; });
+    return (u, _w, t) => puffs.forEach((p) => { const k = (t * 1.3 + p.at) % 1; p.o.position.set(p.side * (0.66 + k * 0.62), 1.65 + k * 0.45, 0.2); p.o.scale.setScalar(u > 0.1 ? 0.35 + k : 0); p.m.opacity = (1 - k) * 0.85; });
+  },
+  zzz: ({ part }) => {
+    const letters = [0, 1, 2].map(() => { const o = part([0, 0, 0]); add(o, box(0.2, 0.045, 0.04, C.teal), [0, 0.09, 0]); add(o, box(0.045, 0.24, 0.04, C.teal), [0, 0, 0], [0, 0, -0.72]); add(o, box(0.2, 0.045, 0.04, C.teal), [0, -0.09, 0]); return o; });
+    return (u, _w, t) => letters.forEach((l, i) => { const k = (t * 0.3 + i / 3) % 1; l.position.set(0.62 + k * 0.75 + Math.sin(k * 8) * 0.07, 1.7 + k * 0.95, 0.2); l.rotation.z = Math.sin(k * 6) * 0.25; l.scale.setScalar(u > 1 ? Math.sin(k * Math.PI) * (0.65 + k) : 0); });
+  },
+  wonder: ({ part }) => {
+    const mark = part([0.88, 2.28, 0.2]); add(mark, ring(0.15, 0.055, C.teal, Math.PI * 1.45), [0, 0.15, 0], [0, 0, -Math.PI * 0.45]); add(mark, box(0.105, 0.13, 0.09, C.teal, 0.045), [0, -0.05, 0]); add(mark, ball(0.07, C.teal), [0, -0.24, 0]);
+    return (u, _w, t) => { mark.scale.setScalar(pop(u, 0.1, 0.35)); mark.rotation.z = -0.2 + Math.sin(t * 3) * 0.1; };
+  },
+  sparkle: ({ part }) => {
+    const s = new THREE.Shape(); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, r = i % 2 ? 0.045 : 0.17; if (i) s.lineTo(Math.cos(a) * r, Math.sin(a) * r); else s.moveTo(r, 0); }
+    const spots: V3[] = [[-1.0, 2.0, 0.2], [0.98, 2.22, 0.1], [-1.14, 1.05, 0.35], [1.16, 1.28, 0.3], [-0.55, 2.52, 0]];
+    const stars = spots.map((p, i) => { const o = part(p); add(o, extrude(s, 0.05, i % 2 ? C.tan : C.orange)); return o; });
+    return (u, _w, t) => stars.forEach((o, i) => { o.scale.setScalar(u > 0.08 + i * 0.1 ? 0.35 + Math.abs(Math.sin(t * 5 + i * 1.8)) * 0.8 : 0); o.rotation.z = t * 1.5 + i; });
+  },
   confetti: ({ part }) => {
     const tints = [C.orange, C.teal, C.ivory, C.deep, C.tan];
     /* a scatter that looks random but is the same every time */

@@ -5,7 +5,9 @@
  * itself: while you scroll he stays exactly on his spot, and when your attention moves to the next
  * one he crouches, leaps across (spinning on long jumps), lands and plays that spot's scene.
  * Scroll fast and he pulls on a black leather cape and flies with you, then drops onto the next
- * spot. He reacts to hovering and pressing, and dozes off if left alone.
+ * spot. His eyes and body follow the pointer. He has feelings about what the visitor does: scared
+ * by a rushing pointer, melted by gentle strokes, shy under a long look, sad when they leave and
+ * relieved when they return; left alone he gets bored, goes into overtime, then dozes off.
  * Reduced motion: he simply appears, still.
  */
 import { Component, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
@@ -19,7 +21,8 @@ import gsap from 'gsap';
 import '@/app/styles/hyperso.css';
 import { makeRig } from './rig';
 import { makeDirector, stillOf } from './director';
-import type { Act, Beat } from './acts';
+import { makeSenses } from './senses';
+import type { Act, Beat, Feeling } from './acts';
 
 const MODEL = '/hyperso/hyperso-web.glb';
 const BOX = 420;      /* size reference: 420px of "box" shows 3.2 units of him; spots scale it down */
@@ -86,7 +89,9 @@ function Robot({ box, still, path, onReady }: { box: RefObject<HTMLDivElement | 
   const { scene } = useGLTF(MODEL, false, false);
   const group = useRef<THREE.Group>(null);
   const [rig] = useState(() => makeRig(scene as unknown as THREE.Group));
-  const pointer = useRef({ x: 0, y: 0, px: -1, py: -1 });
+  /* x, y: where the pointer is seen from him; px, py: on screen; v: its speed; k: attention */
+  const pointer = useRef({ x: 0, y: 0, k: 0, px: -1, py: -1, vx: 0, vy: 0, at: 0, was: 0, mouse: true, inWindow: true });
+  const [sense] = useState(makeSenses);
   const [director] = useState(makeDirector);
   const clock = useRef(0);
   const j = useRef<Journey>({ spot: null, act: '', path: '', at: { x: 0, y: 0, size: 200 }, from: { x: 0, y: 0, size: 200 }, leap: { k: 1, sx: 1, sy: 1 }, tl: null, spin: 0, arrived: 0, scroll: -1, vel: 0,
@@ -102,12 +107,35 @@ function Robot({ box, still, path, onReady }: { box: RefObject<HTMLDivElement | 
   }, [rig, gl, world, camera]);
 
   useEffect(() => {
-    const move = (e: PointerEvent) => { pointer.current.px = e.clientX; pointer.current.py = e.clientY; director.stir(); };
+    const move = (e: PointerEvent) => {
+      const p = pointer.current, now = performance.now(), gap = (now - p.was) / 1000;
+      if (p.px >= 0 && gap > 0.004 && gap < 0.2) { const k = Math.min(1, gap * 25); p.vx += ((e.clientX - p.px) / gap - p.vx) * k; p.vy += ((e.clientY - p.py) / gap - p.vy) * k; }
+      else if (gap >= 0.2) p.vx = p.vy = 0;
+      p.px = e.clientX; p.py = e.clientY; p.was = p.at = now; p.mouse = e.pointerType === 'mouse'; p.inWindow = true;
+      director.stir();
+    };
+    const out = (e: PointerEvent) => { if (e.pointerType === 'mouse' && !e.relatedTarget) pointer.current.inWindow = false; };
+    /* a call to action under the pointer is worth getting excited about */
+    let lastLink = -99;
+    const over = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || !(e.target as Element | null)?.closest?.('main a[href*="contact"], main a[href*="connect"], main a[href*="pricing"]')) return;
+      if (clock.current - lastLink > 14) { lastLink = clock.current; director.feel('excited'); }
+    };
+    /* came back to the tab after a while */
+    let hiddenAt = 0;
+    const seen = () => { if (document.hidden) hiddenAt = performance.now(); else if (hiddenAt && performance.now() - hiddenAt > 6000) { hiddenAt = 0; director.feel('relieved'); } };
+    /* any part of the page may ask him to feel something */
+    const asked = (e: Event) => director.feel((e as CustomEvent<Feeling>).detail);
     const stir = () => director.stir();
     const press = () => director.cue('press', clock.current);
     const hover = (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse') director.cue('hover', clock.current); };
     const hit = box.current?.querySelector('.hs-one__hit');
     window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', move, { passive: true });
+    window.addEventListener('pointerout', out, { passive: true });
+    window.addEventListener('pointerover', over, { passive: true });
+    document.addEventListener('visibilitychange', seen);
+    if (!still) window.addEventListener('hs:feel', asked);
     window.addEventListener('scroll', stir, { passive: true });
     window.addEventListener('keydown', stir);
     hit?.addEventListener('pointerdown', press);
@@ -119,10 +147,12 @@ function Robot({ box, still, path, onReady }: { box: RefObject<HTMLDivElement | 
     return () => {
       journey.tl?.kill();
       window.removeEventListener('hs:laugh', laugh);
+      window.removeEventListener('pointerdown', move); window.removeEventListener('pointerout', out); window.removeEventListener('pointerover', over);
+      document.removeEventListener('visibilitychange', seen); window.removeEventListener('hs:feel', asked);
       window.removeEventListener('pointermove', move); window.removeEventListener('scroll', stir); window.removeEventListener('keydown', stir);
       hit?.removeEventListener('pointerdown', press); hit?.removeEventListener('pointerenter', hover);
     };
-  }, [box, onReady, director]);
+  }, [box, onReady, director, still]);
 
   useFrame((state, delta) => {
     const el = state.gl.domElement.closest<HTMLElement>('.hs-one'), g = group.current;
@@ -222,6 +252,21 @@ function Robot({ box, still, path, onReady }: { box: RefObject<HTMLDivElement | 
     if (dash) f.roll += (Number(spot.dataset.roll || 0) - f.roll) * (1 - Math.exp(-dt * 12));
     else if (!f.on) f.roll *= Math.exp(-dt * (f.landing ? 9 : 14));
 
+    /* where the pointer is, seen from him, and what it is doing */
+    const p = pointer.current, nowMs = performance.now();
+    const cx = s.at.x - window.scrollX, feet = s.at.y - window.scrollY, tall = Math.max(60, s.at.size * 0.69);
+    const seenAt = p.px >= 0;
+    p.x = seenAt ? Math.tanh((p.px - cx) / Math.max(240, s.at.size * 0.8)) : 0;
+    p.y = seenAt ? Math.tanh((p.py - (feet - s.at.size * 0.37)) / Math.max(200, s.at.size * 0.7)) : 0;
+    /* his eyes are on the pointer while it moves, and drift back to his own business after */
+    const attention = seenAt && p.inWindow ? clamp(1 - (nowMs - p.at - 2600) / 700, 0, 1) : 0;
+    p.k += (attention - p.k) * (1 - Math.exp(-dt * 7));
+    if (nowMs - p.was > 90) { p.vx *= Math.exp(-dt * 14); p.vy *= Math.exp(-dt * 14); }
+    if (!still && !f.on && !hopping && !riding && seenAt && t > 4) {
+      const feeling = sense({ t, dt, x: (p.px - cx) / tall, y: (p.py - (feet - tall / 2)) / tall, vx: p.vx / tall, vy: p.vy / tall, px: Math.hypot(p.vx, p.vy), mouse: p.mouse, inWindow: p.inWindow });
+      if (feeling) director.feel(feeling);
+    }
+
     const act = (s.act || 'greet') as Act;
     const played = director.step(f.on || hopping ? 0 : dt * Number(spot.dataset.rate || 1));
     let beat: Beat = played.beat, sceneClock = played.clock;
@@ -229,11 +274,6 @@ function Robot({ box, still, path, onReady }: { box: RefObject<HTMLDivElement | 
     else if (f.on || dash || (f.landing && k < 0.6)) beat = { pose: 'super', mood: speed > 4200 || Math.abs(dash) > 5 ? 'excited' : 'determined', move: 'none', dur: 1 };
     else if (air) beat = { pose: s.spin ? 'cheer' : 'run', mood: s.spin ? 'excited' : 'determined', move: 'none', dur: 1 };
     else if (hopping) beat = { pose: 'stand', mood: k < 0.5 ? 'determined' : 'happy', move: 'none', dur: 1 };
-
-    /* where the pointer is, seen from him */
-    const p = pointer.current, cx = s.at.x - window.scrollX, cy = s.at.y - window.scrollY - s.at.size * 0.4;
-    p.x = p.px < 0 ? 0 : clamp((p.px - cx) / (window.innerWidth * 0.45), -1, 1);
-    p.y = p.px < 0 ? 0 : clamp((p.py - cy) / (vh * 0.5), -1, 1);
 
     rig.update(g, { pose: beat.pose, mood: beat.mood, move: beat.move, prop: beat.prop ?? null, clock: sceneClock, age: played.age, t, dt, still, pointer: p, air: air || f.landing, fly: f.wear, roll: f.roll, speed: f.on ? speed : dash ? Math.abs(dash) * 900 : 900 });
     g.rotation.y += turn;
@@ -246,6 +286,8 @@ function Robot({ box, still, path, onReady }: { box: RefObject<HTMLDivElement | 
     el.dataset.scene = act;
     el.dataset.act = beat.pose;
     el.dataset.mood = beat.mood;
+    el.dataset.feeling = beat.feel ?? '';
+    el.dataset.look = `${p.x.toFixed(2)},${p.y.toFixed(2)},${p.k.toFixed(2)}`;
   });
 
   return (
@@ -266,6 +308,19 @@ class Quiet extends Component<{ children: ReactNode }, { failed: boolean }> {
   render() { return this.state.failed ? null : this.props.children; }
 }
 
+/* Without graphics acceleration every 3D frame is drawn by the processor and freezes the page,
+   so those computers get the still picture instead. */
+let accelerated: boolean | undefined;
+function canRender3D() {
+  if (accelerated !== undefined) return accelerated;
+  const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+  if (!gl) return (accelerated = false);
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return (accelerated = !/swiftshader|llvmpipe|software|basic render/i.test(name));
+}
+
 const REDUCE = '(prefers-reduced-motion: reduce)';
 const subscribe = (cb: () => void) => { const m = window.matchMedia(REDUCE); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); };
 
@@ -276,7 +331,13 @@ export default function Companion() {
   const box = useRef<HTMLDivElement>(null);
   const [onReady] = useState(() => () => { document.documentElement.dataset.hsReady = ''; });
   useEffect(() => () => { delete document.documentElement.dataset.hsReady; }, []);
-  if (!mounted) return null;
+  const lite = useSyncExternalStore(() => () => {}, () => !canRender3D(), () => false);
+  useEffect(() => {
+    if (!lite) return;
+    document.documentElement.dataset.hsLite = '';
+    return () => { delete document.documentElement.dataset.hsLite; };
+  }, [lite]);
+  if (!mounted || lite) return null;
 
   return createPortal(
     <div className="hs-layer">

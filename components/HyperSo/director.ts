@@ -1,5 +1,5 @@
 /* Decides what HyperSo does next: a short scene for each spot, interrupted by reactions to the visitor. */
-import type { Act, Beat, Mood, Move, Pose, PropSet } from './acts';
+import type { Act, Beat, Feeling, Mood, Move, Pose, PropSet } from './acts';
 
 const b = (pose: Pose, mood: Mood, dur: number, move: Move = 'none'): Beat => ({ pose, mood, dur, move });
 
@@ -41,13 +41,38 @@ const SCENES: Record<Act, Scene> = {
 export const period = (act: Act) => SCENES[act].beats.reduce((s, x) => s + x.dur, 0);
 export const stillOf = (act: Act) => { const s = SCENES[act]; return { beat: s.beats[s.still.beat], clock: s.still.at }; };
 
-/* a press picks the next one of these; three quick presses make him dizzy */
-const PRESSED: Beat[] = [b('cheer', 'excited', 1.5, 'bounce'), b('wave', 'wink', 1.6, 'wave'), b('kick', 'happy', 1.4, 'spin'), b('clap', 'happy', 1.4, 'clap'), b('oh', 'surprised', 1.1, 'pop'), b('kick', 'excited', 1.8, 'dance')];
-const DIZZY = [b('shrug', 'confused', 2.2, 'dizzy'), b('droop', 'sad', 1.4, 'shake'), b('stand', 'smile', 1.0, 'nod')];
-const HOVER = [b('peek', 'curious', 1.4, 'tilt')];
-const WAKE = [b('oh', 'surprised', 0.8, 'pop'), b('wave', 'happy', 1.3, 'wave')];
-const NAP: Beat[] = [b('stretch', 'sleepy', 2.0), b('droop', 'sleepy', Infinity, 'doze')];
+/* ── feelings: short scenes of their own. The unhappy ones are brief and always end well, because a
+   visitor should never be made to feel blamed. ── */
+const felt = (feel: Feeling, prop: PropSet | undefined, beats: Beat[]): Beat[] => beats.map((x) => ({ ...x, feel, prop }));
+const FEELINGS: Record<Feeling, Beat[]> = {
+  happy: felt('happy', 'sparkle', [b('cheer', 'happy', 1.5, 'bounce'), b('wave', 'wink', 1.0, 'wave')]),
+  excited: felt('excited', 'sparkle', [b('oh', 'excited', 0.6, 'pop'), b('kick', 'excited', 1.4, 'dance'), b('cheer', 'excited', 1.0, 'bounce')]),
+  scared: [...felt('scared', 'alarm', [b('oh', 'scared', 0.45, 'recoil'), b('cower', 'scared', 1.5, 'tremble')]), ...felt('relieved', undefined, [b('peek', 'worried', 0.8, 'scan'), b('stand', 'smile', 0.9, 'nod')])],
+  sad: felt('sad', 'rain', [b('droop', 'sad', 1.4, 'sigh'), b('droop', 'sad', 2.2, 'shake'), b('stand', 'worried', 1.6, 'scan')]),
+  relieved: felt('relieved', 'sparkle', [b('oh', 'surprised', 0.5, 'pop'), b('cheer', 'happy', 1.2, 'bounce'), b('wave', 'love', 1.3, 'wave')]),
+  bored: felt('bored', 'dots', [b('slump', 'bored', 2.4, 'sigh'), b('slump', 'bored', 1.4, 'scan'), b('kick', 'bored', 1.2, 'sway'), b('stretch', 'sleepy', 1.4, 'sigh')]),
+  workaholic: felt('workaholic', 'overtime', [b('stretch', 'driven', 0.7, 'pop'), b('type', 'driven', 2.8, 'type'), b('type', 'focused', 2.0, 'type'), b('type', 'driven', 2.6, 'type'), b('type', 'worried', 0.9, 'tremble')]),
+  proud: felt('proud', 'sparkle', [b('proud', 'proud', 2.2, 'nod')]),
+  love: felt('love', 'hearts', [b('clap', 'love', 2.2, 'melt'), b('clap', 'love', 1.2, 'bounce')]),
+  shy: felt('shy', 'hearts', [b('cower', 'smile', 1.6, 'sway'), b('peek', 'wink', 1.2, 'tilt')]),
+  curious: felt('curious', 'wonder', [b('peek', 'curious', 1.7, 'tilt')]),
+  annoyed: [...felt('annoyed', 'steam', [b('proud', 'annoyed', 1.1, 'stomp'), b('proud', 'annoyed', 1.1, 'shake')]), ...felt('relieved', undefined, [b('stand', 'wink', 1.0, 'nod')])],
+  dizzy: felt('dizzy', undefined, [b('shrug', 'confused', 2.2, 'dizzy'), b('droop', 'sad', 1.2, 'shake'), b('stand', 'smile', 1.0, 'nod')]),
+  surprised: felt('surprised', undefined, [b('oh', 'surprised', 0.9, 'pop'), b('wave', 'happy', 1.3, 'wave')]),
+  sleepy: felt('sleepy', 'zzz', [b('stretch', 'sleepy', 2.0), b('droop', 'sleepy', Infinity, 'doze')]),
+};
+/* a feeling only breaks into another one that matters less */
+const WEIGHT: Record<Feeling, number> = { curious: 1, bored: 1, workaholic: 1, proud: 1, sleepy: 1, shy: 2, sad: 2, excited: 3, happy: 3, relieved: 3, surprised: 3, love: 4, scared: 5, dizzy: 6, annoyed: 7 };
+
+/* a press picks the next one of these; three quick presses make him dizzy, more make him cross */
+const PRESSED: Beat[] = [...FEELINGS.happy.slice(0, 1), b('wave', 'wink', 1.6, 'wave'), b('kick', 'happy', 1.4, 'spin'), b('clap', 'love', 1.4, 'clap'), b('oh', 'surprised', 1.1, 'pop'), b('kick', 'excited', 1.8, 'dance')];
+const HOVER = FEELINGS.curious;
+const WAKE = FEELINGS.surprised;
+const NAP = FEELINGS.sleepy;
 const NAP_AFTER = 45;
+/* left alone he gets bored, then buries himself in work, then is pleased with himself */
+const BORED_AFTER = 14;
+const RESTLESS = [...FEELINGS.bored, ...FEELINGS.workaholic, ...FEELINGS.proud];
 
 export type Cue = 'press' | 'hover';
 
@@ -56,40 +81,53 @@ const LAUGH = [b('wave', 'excited', 1.05, 'laugh'), b('wave', 'happy', 1.3, 'wav
 
 export function makeDirector() {
   let act: Act = 'hello', started = false, index = 0, left = 0, age = 0;
-  let queue: Beat[] = [], now: Beat | null = null, napping = false;
+  let queue: Beat[] = [], now: Beat | null = null, napping = false, restless = false, reacting = 0;
   let quiet = 0, presses: number[] = [], pick = 0, lastHover = -99, clock = 0;
 
-  const play = (beats: Beat[]) => { queue = beats.slice(1); now = beats[0]; left = now.dur; age = 0; };
+  const next = (beats: Beat[]) => { queue = beats.slice(1); now = beats[0]; left = now.dur; age = 0; };
+  /* a reaction starts its own clock, which its little signs follow */
+  const play = (beats: Beat[]) => { reacting = 0; next(beats); };
   const resume = () => { now = SCENES[act].beats[index]; left = now.dur; age = 0; };
-  const wake = () => { quiet = 0; if (napping) { napping = false; play(WAKE); } };
+  /* the visitor is back: if he was asleep or had wandered off into boredom or work, he notices */
+  const wake = () => { quiet = 0; if (napping || restless) { napping = restless = false; play(WAKE); } };
 
-  const arrive = (next: Act) => { act = SCENES[next] ? next : 'greet'; started = true; index = 0; queue = []; napping = false; quiet = 0; clock = 0; resume(); };
+  const arrive = (to: Act) => { act = SCENES[to] ? to : 'greet'; started = true; index = 0; queue = []; napping = restless = false; quiet = 0; clock = 0; resume(); };
 
   return {
     arrive,
-    laugh() { napping = false; quiet = 0; play(LAUGH); },
+    laugh() { napping = restless = false; quiet = 0; play(LAUGH); },
     /* the visitor did something */
     stir: wake,
+    feel(kind: Feeling) {
+      const busy = now?.feel && (queue.length || left > 0) && !napping && !restless;
+      if (busy && WEIGHT[now!.feel!] >= WEIGHT[kind]) return;
+      napping = restless = false; quiet = 0; play(FEELINGS[kind]);
+    },
     cue(kind: Cue, t: number) {
       if (kind === 'hover') {
-        if (napping) return wake();
+        if (napping || restless) return wake();
         if (!queue.length && !now?.prop && t - lastHover > 7) { lastHover = t; play(HOVER); }
         return;
       }
-      quiet = 0; napping = false;
-      presses = [...presses.filter((p) => t - p < 1.6), t];
-      if (presses.length >= 3) { presses = []; play(DIZZY); } else play([PRESSED[pick++ % PRESSED.length]]);
+      quiet = 0; napping = restless = false;
+      presses = [...presses.filter((p) => t - p < 5), t];
+      const quick = presses.filter((p) => t - p < 1.6).length;
+      if (presses.length >= 7) { presses = []; play(FEELINGS.annoyed); }
+      else if (quick >= 3) play(FEELINGS.dizzy);
+      else play([{ feel: 'happy', ...PRESSED[pick++ % PRESSED.length] }]);
     },
     step(dt: number): { beat: Beat; age: number; clock: number } {
       if (!started) arrive('greet');
-      quiet += dt; age += dt; left -= dt;
-      if (!napping && quiet > NAP_AFTER && act !== 'travel') { napping = true; play(NAP); }
+      quiet += dt; age += dt; left -= dt; reacting += dt;
+      if (!napping && quiet > NAP_AFTER && act !== 'travel') { napping = true; restless = false; play(NAP); }
+      else if (!napping && !restless && !queue.length && act !== 'travel' && quiet > Math.max(BORED_AFTER, period(act) + 3) && quiet < BORED_AFTER + 12) { restless = true; play(RESTLESS); }
       if (left <= 0) {
         const spare = -left;
-        if (queue.length) play(queue);
+        if (queue.length) next(queue);
         else if (napping) resume();
         else {
           const s = SCENES[act];
+          restless = false;
           if (s.beats[index] === now) index = index + 1 < s.beats.length ? index + 1 : s.back ?? 0;
           resume(); left -= spare; age = spare;
         }
@@ -97,6 +135,7 @@ export function makeDirector() {
       /* the scene clock: how far into this pass of the scene we are, which the props follow */
       const s = SCENES[act];
       if (s.beats[index] === now) clock = s.beats.slice(0, index).reduce((sum, x) => sum + x.dur, 0) + age;
+      else if (now!.feel) clock = reacting;
       return { beat: now!, age, clock };
     },
   };

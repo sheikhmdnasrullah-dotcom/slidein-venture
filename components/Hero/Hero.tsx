@@ -1,16 +1,13 @@
 'use client';
 
 /**
- * HERO: meet HyperSo. The robot waves and laughs ("ha ha", about a second of sound), then the
- * headline introduces it and the product sentence follows. Browsers only allow sound after the
- * visitor has clicked, tapped or pressed a key: if it is refused on load, the laugh plays on the
- * first such action, and the speech bubble is always there to play it. Copy comes from
- * content/home.ts; "Meet HyperSo." and "Ha ha!" are the owner's words.
+ * HERO: meet HyperSo. The robot waves and laughs, silently, while the headline introduces it and
+ * the product sentence follows. The page plays no sound and has no sound button. Copy comes from
+ * content/home.ts; "Meet HyperSo." is the owner's words.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import '@/app/styles/hero-meet.css';
-import { playGiggle } from '@/components/HyperSo/giggle';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { HOME } from '@/content/home';
 import Spot from '@/components/HyperSo/Spot';
@@ -20,7 +17,7 @@ const WORDS = ['needs', 'behavior', 'intent'] as const;
 const EASE_WORD = [0.65, 0, 0.35, 1] as const; // ease-in-out
 const MOVE_S = 0.45;
 const HOLD_MS = 2000;
-const FIRST_CHANGE_MS = 3000; // entrance (~1.6s) + one full hold
+const FIRST_CHANGE_MS = 3600; // entrance (~2s) + one hold
 
 /**
  * Inline vertical word rotator. The slot is as wide as "behavior" so nothing
@@ -48,13 +45,13 @@ function Rotator() {
       <span className="invisible" aria-hidden="true">
         behavior
       </span>
-      <AnimatePresence initial={true}>
+      <AnimatePresence initial={false}>
         <motion.span
           key={WORDS[i]}
           className="hh-roll__word"
           style={{ top: '0.02em' }}
           initial={reduce ? false : { y: '110%' }}
-          animate={{ y: 0, transition: { duration: MOVE_S, ease: EASE_WORD, delay: i === 0 && !reduce ? 0.35 : 0 } }}
+          animate={{ y: 0, transition: { duration: MOVE_S, ease: EASE_WORD } }}
           exit={{ y: '-110%', transition: { duration: MOVE_S, ease: EASE_WORD, delay: 0 } }}
         >
           {WORDS[i]}
@@ -64,26 +61,18 @@ function Rotator() {
   );
 }
 
-const EASE_EXPO = [0.16, 1, 0.3, 1] as const;
-
-/** One word, rising out of its own line box (the .hm-w mask clips it). */
-function W({ children, delay, reduce, show }: { children: React.ReactNode; delay: number; reduce: boolean | null; show: boolean }) {
+/** One word, rising out of its own line box (the .hm-w mask clips it). The rise is plain CSS, so
+    the words never wait for scripts or for the 3D robot. */
+function W({ children, delay }: { children: React.ReactNode; delay: number }) {
   return (
     <span className="hm-w" aria-hidden="true">
-      <motion.span
-        className="hm-w__in"
-        initial={reduce ? false : { y: '150%' }}
-        animate={{ y: show || reduce ? 0 : '150%' }}
-        transition={{ duration: 0.9, delay, ease: EASE_EXPO }}
-      >
-        {children}
-      </motion.span>
+      <span className="hm-w__in" style={{ animationDelay: `${delay.toFixed(3)}s` }}>{children}</span>
     </span>
   );
 }
 
 /** A run of plain words, each on its own stagger. */
-function Run({ text, start, reduce, show }: { text: string; start: number; reduce: boolean | null; show: boolean }) {
+function Run({ text, start }: { text: string; start: number }) {
   return (
     <>
       {text
@@ -91,9 +80,7 @@ function Run({ text, start, reduce, show }: { text: string; start: number; reduc
         .split(/\s+/)
         .map((w, i) => (
           <span key={`${w}-${i}`}>
-            <W delay={start + i * 0.055} reduce={reduce} show={show}>
-              {w}
-            </W>{' '}
+            <W delay={start + i * 0.055}>{w}</W>{' '}
           </span>
         ))}
     </>
@@ -102,89 +89,64 @@ function Run({ text, start, reduce, show }: { text: string; start: number; reduc
 
 /* The product sentence, set quietly like the company page: plain ink, words rising once, and only
    the rotating word in orange. */
-function Sentence({ show }: { show: boolean }) {
-  const reduce = useReducedMotion();
+function Sentence() {
   const { line1, line2, line3 } = HOME.heroLines;
   const step = 0.045;
+  const l1 = 0.6;
   const n1 = line1.trim().split(/\s+/).length;
-  const l2 = 0.25 + n1 * step;
+  const l2 = l1 + n1 * step;
   const n2 = line2.trim().split(/\s+/).length;
   const l3 = l2 + (n2 + 1) * step + 0.05;
-  const w = { reduce, show };
 
   return (
     <p className="hh-line" aria-label={`${line1} ${line2} ${WORDS[0]} ${line3}`}>
       <span aria-hidden="true">
-        <Run text={line1} start={0.25} {...w} />
+        <Run text={line1} start={l1} />
       </span>
       <span aria-hidden="true">
-        <Run text={line2} start={l2} {...w} />
-        <W delay={l2 + n2 * step} {...w}>
+        <Run text={line2} start={l2} />
+        <W delay={l2 + n2 * step}>
           <Rotator />
         </W>
       </span>
       <span aria-hidden="true">
-        <Run text={line3} start={l3} {...w} />
+        <Run text={line3} start={l3} />
       </span>
     </p>
   );
 }
 
-type Phase = 'wait' | 'laugh' | 'meet';
-
 /* he greets once per visit; coming back from another page, everything is simply there */
 let hasGreeted = false;
 
-/* The greeting, in order: he waves and laughs, the headline introduces him, the sentence follows.
-   It starts when the live robot is standing there, or after a short wait on a slow connection. */
+/* The greeting: he waves and laughs, and the ground under him rings. It starts when the live robot
+   is standing there, or after a short wait on a slow connection. The words come in on their own and
+   do not wait for it. */
 function useGreeting() {
-  const [phase, setPhase] = useState<Phase>(() => (hasGreeted ? 'meet' : 'wait'));
+  const [seen] = useState(() => hasGreeted);
   const [talking, setTalking] = useState(false);
-  const [heard, setHeard] = useState(false);
-  const quiet = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  const laugh = useCallback(async () => {
-    window.dispatchEvent(new Event('hs:laugh'));
-    setTalking(true);
-    clearTimeout(quiet.current);
-    quiet.current = setTimeout(() => setTalking(false), 2300);
-    const played = await playGiggle();
-    if (played) setHeard(true);
-    return played;
-  }, []);
 
   useEffect(() => {
     if (hasGreeted) return;
-    let started = false, done = false;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    const unlock = ['pointerup', 'keydown', 'touchend'] as const;
-    const drop = () => unlock.forEach((n) => window.removeEventListener(n, first));
-    /* sound was refused on load: play it on the visitor's first action, if they are still here */
-    function first(e: Event) {
-      drop();
-      if (done || window.scrollY > window.innerHeight * 0.5 || (e.target as Element | null)?.closest?.('.hh-bubble')) return;
-      done = true; laugh();
-    }
-    const start = async () => {
-      if (started) { window.dispatchEvent(new Event('hs:laugh')); return; } /* the live robot arrived late */
+    let started = false;
+    let quiet: ReturnType<typeof setTimeout>;
+    const start = () => {
+      window.dispatchEvent(new Event('hs:laugh'));
+      if (started) return; /* the live robot arrived late: he laughs now that he is there */
       started = true; hasGreeted = true;
-      setPhase('laugh');
-      timers.push(setTimeout(() => setPhase('meet'), 750));
-      if (await laugh()) done = true;
-      else unlock.forEach((n) => window.addEventListener(n, first));
+      setTalking(true);
+      quiet = setTimeout(() => setTalking(false), 2300);
     };
     window.addEventListener('hs:hello', start, { once: true });
-    timers.push(setTimeout(() => { if (!started) start(); }, 2200));
-    return () => { drop(); window.removeEventListener('hs:hello', start); timers.forEach(clearTimeout); clearTimeout(quiet.current); };
-  }, [laugh]);
+    const late = setTimeout(() => { if (!started) start(); }, 2200);
+    return () => { window.removeEventListener('hs:hello', start); clearTimeout(late); clearTimeout(quiet); };
+  }, []);
 
-  return { phase, talking, heard, laugh };
+  return { seen, talking };
 }
 
 export default function Hero() {
-  const reduce = useReducedMotion();
-  const { phase, talking, heard, laugh } = useGreeting();
-  const meet = phase === 'meet';
+  const { seen, talking } = useGreeting();
   const onMove = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse') return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -193,7 +155,7 @@ export default function Hero() {
   };
 
   return (
-    <section data-testid="hero" data-disorder={BAND_DISORDER.hero} className="hm-hero" data-phase={phase} onPointerMove={onMove}>
+    <section data-testid="hero" data-disorder={BAND_DISORDER.hero} className="hm-hero" onPointerMove={onMove}>
       <div className="hm-aurora" aria-hidden="true">
         <i className="hm-aurora__a" />
         <i className="hm-aurora__b" />
@@ -201,10 +163,10 @@ export default function Hero() {
         <i className="hm-aurora__grid" />
         <i className="hm-aurora__spot" />
       </div>
-      <div className="hh">
+      <div className="hh" data-seen={seen || undefined}>
         <h1 data-testid="hero-headline" className="hh-title" aria-label="Meet HyperSo.">
-          <W delay={0} reduce={reduce} show={meet}>Meet</W>{' '}
-          <W delay={0.09} reduce={reduce} show={meet}>
+          <W delay={0.35}>Meet</W>{' '}
+          <W delay={0.44}>
             HyperSo<span className="hh-dot">.</span>
           </W>
         </h1>
@@ -213,15 +175,8 @@ export default function Hero() {
             <i /><i /><i />
           </div>
           <Spot act="hello" className="hs-hero" poster />
-          <button type="button" className="hh-bubble" data-on={phase !== 'wait' || undefined} data-small={(heard && !talking) || undefined} onClick={laugh} aria-label="Play HyperSo’s laugh">
-            <span className="hh-bubble__say" aria-hidden="true">Ha ha!</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" />
-              <path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" />
-            </svg>
-          </button>
         </div>
-        <Sentence show={meet} />
+        <Sentence />
       </div>
       <span className="hm-cue" aria-hidden="true" />
     </section>

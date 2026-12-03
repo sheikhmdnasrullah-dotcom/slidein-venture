@@ -15,7 +15,9 @@ const MOODS = Object.keys(CAP) as Mood[];
 const LIMBS = ['arm_R', 'arm_L', 'leg_R', 'leg_L'] as const;
 const RAD = Math.PI / 180;
 
-export type Frame = { pose: Pose; mood: Mood; move: Move; prop: PropSet | null; clock: number; age: number; t: number; dt: number; still: boolean; pointer: { x: number; y: number }; air: boolean; fly: number; roll: number; speed: number };
+export type Frame = { pose: Pose; mood: Mood; move: Move; prop: PropSet | null; clock: number; age: number; t: number; dt: number; still: boolean;
+  /* where the visitor's pointer is seen from him (-1 to 1), and how much he is paying attention to it */
+  pointer: { x: number; y: number; k: number }; air: boolean; fly: number; roll: number; speed: number };
 
 const meshesOf = (o: THREE.Object3D | undefined) => {
   const out: THREE.Mesh[] = [];
@@ -53,10 +55,20 @@ function movement(move: Move, a: number, t: number, clock: number) {
     case 'fly': { const p = flight(clock); o.x = p.x; o.y = p.y; o.rz = p.rz; o.ry = p.ry; o.rx = Math.sin(t * 7) * 0.025; break; }
     /* two quick hops in time with "ha ha" */
     case 'laugh': { const hop = (from: number, len: number) => (a > from && a < from + len ? Math.sin(((a - from) / len) * Math.PI) : 0); const h = hop(0.03, 0.3) + hop(0.4, 0.42) * 1.35; o.y = h * 0.17; o.sq = -h * 0.055 + (a < 0.95 && h === 0 ? 0.03 : 0); o.rz = Math.sin(a * 26) * 0.05 * Math.max(0, 1 - a); o.rx = -h * 0.09; break; }
+    /* jumps back, then shakes */
+    case 'recoil': { const k = Math.min(1, a / 0.45); o.y = Math.sin(k * Math.PI) * 0.3; o.rx = -0.2 * Math.sin(k * Math.PI * 0.8); o.sq = -Math.sin(k * Math.PI) * 0.08; break; }
+    case 'tremble': o.x = Math.sin(t * 52) * 0.018; o.rz = Math.sin(t * 43) * 0.025; o.sq = -0.035 + Math.sin(t * 31) * 0.008; break;
+    /* a long breath in, and a longer one out that sinks him */
+    case 'sigh': { const k = (a % 2.4) / 2.4; const s = k < 0.35 ? Math.sin((k / 0.35) * Math.PI / 2) : Math.cos(((k - 0.35) / 0.65) * Math.PI / 2); o.sq = s * 0.045 - 0.015; o.rx = 0.07 - s * 0.09; break; }
+    case 'stomp': { const s = Math.abs(Math.sin(a * 11)); o.y = s * 0.1 * fade; o.sq = (0.4 - s) * 0.08 * fade; o.rz = Math.sin(a * 22) * 0.03; break; }
+    case 'melt': o.rz = Math.sin(a * 3) * 0.14; o.x = -Math.sin(a * 3) * 0.07; o.sq = Math.sin(a * 6) * 0.025; break;
     case 'doze': o.rz = Math.sin(t * 0.9) * 0.07; o.rx = 0.04 + Math.sin(t * 1.8) * 0.03; o.sq = Math.sin(t * 1.8) * 0.02; break;
   }
   return o;
 }
+
+/* how far the shell comes forward at a point on his face (the egg of pip_core.py) */
+const bulge = (x: number, y: number) => 0.558 * Math.sqrt(Math.max(0, 1 - (x / 0.62) ** 2 - ((y - 0.98) / 0.73) ** 2));
 
 export function makeRig(scene: THREE.Group) {
   /* the face glass is kept soft, so a reflection never sits over his eyes */
@@ -78,6 +90,7 @@ export function makeRig(scene: THREE.Group) {
   const body = { yaw: 0, tilt: 0, pitch: 0 };
   /* the cap is on a loose spring, so it pops and settles after each change of mood */
   const lid = { a: 0, va: 0, y: 0, vy: 0 };
+  let flinch = 0;
   let blinkAt = 2.4, glanceAt = 3, glance = { x: 0, y: 0 };
   const props = makeProps();
   const costume = makeCostume(scene);
@@ -109,7 +122,7 @@ export function makeRig(scene: THREE.Group) {
     const faceSnap = still ? 1 : 1 - Math.exp(-dt * 16);
     for (const n of MOODS) face[n] += ((n === f.mood ? 1 : 0) - face[n]) * faceSnap;
     let blink = 0;
-    const open = f.mood !== 'happy' && f.mood !== 'excited' && f.mood !== 'proud' && f.mood !== 'sleepy';
+    const open = !['happy', 'excited', 'proud', 'sleepy', 'love', 'scared'].includes(f.mood);
     if (!still && open) {
       if (t > blinkAt + 0.16) blinkAt = t + (Math.random() < 0.2 ? 0.12 : 1.8 + Math.random() * 3.2);
       if (t > blinkAt) blink = Math.sin(((t - blinkAt) / 0.16) * Math.PI);
@@ -123,10 +136,17 @@ export function makeRig(scene: THREE.Group) {
     const free = lx === 0 && ly === 0 ? true : Math.abs(lx) + Math.abs(ly) < 0.3;
     if (!still && t > glanceAt) { glanceAt = t + 1.4 + Math.random() * 2.6; glance = Math.random() < 0.45 ? { x: Math.random() * 1.4 - 0.7, y: Math.random() * 0.8 - 0.4 } : { x: 0, y: 0 }; }
     const reading = f.move === 'type' ? Math.sin(t * 5.5) * 0.45 : 0;
-    const ex = free ? f.pointer.x * 0.85 + glance.x * 0.4 : lx + reading, ey = free ? -f.pointer.y * 0.85 + glance.y * 0.4 : ly;
+    /* what he would look at by himself, then pulled to the pointer whenever the visitor is moving it */
+    const ownX = free ? glance.x * 0.5 : lx + reading, ownY = free ? glance.y * 0.5 : ly;
+    const pull = f.pointer.k * (free ? 1 : 0.85);
+    const ex = ownX + (f.pointer.x - ownX) * pull, ey = ownY + (-f.pointer.y - ownY) * pull;
     const quick = still ? 1 : 1 - Math.exp(-dt * 18);
     look.x += ((still ? lx : ex) - look.x) * quick; look.y += ((still ? ly : ey) - look.y) * quick;
-    eyes.forEach((e, i) => e.position.set(homes[i].x + look.x * 0.042, homes[i].y + look.y * 0.034, homes[i].z));
+    eyes.forEach((e, i) => {
+      const x = homes[i].x + look.x * 0.062, y = homes[i].y + look.y * 0.052;
+      /* the face is curved: the eyes slide over it, never into it */
+      e.position.set(x, y, homes[i].z + bulge(x, y) - bulge(homes[i].x, homes[i].y));
+    });
 
     /* cap */
     const [tilt, up] = CAP[f.mood];
@@ -141,12 +161,15 @@ export function makeRig(scene: THREE.Group) {
     for (const p of carried) if (p.o) { p.o.visible = w[p.n] > 0.5; const s = Math.min(1, Math.max(0, (w[p.n] - 0.5) * 2)); p.o.scale.setScalar(0.85 + 0.15 * s); p.o.position.y = (1 - s) * 0.2; }
 
     /* whole body */
-    const turnTo = still || f.fly > 0.5 ? 0 : f.pointer.x * (f.prop ? 0.1 : free ? 0.5 : 0.2);
+    const heed = 0.35 + 0.65 * f.pointer.k;
+    const turnTo = still || f.fly > 0.5 ? 0 : f.pointer.x * heed * (f.prop ? 0.18 : free ? 0.62 : 0.34);
     body.yaw += (turnTo - body.yaw) * snap;
-    body.tilt += ((still ? 0 : f.pointer.x * 0.04) - body.tilt) * snap;
-    body.pitch += ((still ? 0 : f.pointer.y * 0.09) - body.pitch) * snap;
+    body.tilt += ((still ? 0 : f.pointer.x * heed * 0.05) - body.tilt) * snap;
+    body.pitch += ((still ? 0 : f.pointer.y * heed * (f.prop ? 0.1 : 0.2)) - body.pitch) * snap;
     const breath = still ? 0 : Math.sin(t * 2.6) * 0.012 + mv.sq;
-    group.position.set(mv.x, lift + mv.y, 0);
+    /* frightened, he edges away from where the pointer is */
+    flinch += (((f.move === 'recoil' || f.mood === 'scared') && !still ? -Math.sign(f.pointer.x || 1) * 0.2 : 0) - flinch) * snap;
+    group.position.set(mv.x + flinch, lift + mv.y, 0);
     group.rotation.set(lean + body.pitch + mv.rx, body.yaw + mv.ry, body.tilt + mv.rz);
     group.scale.set(1 + (breath < 0 ? -breath : -breath * 0.8), 1 + breath, 1 + (breath < 0 ? -breath : -breath * 0.8));
     if (f.fly > 0.001) {

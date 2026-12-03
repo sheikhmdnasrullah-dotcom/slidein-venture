@@ -12,6 +12,8 @@
 .hs-spot { display: block; position: relative; flex: none; width: var(--w, 160px); aspect-ratio: 1 / 1; pointer-events: none; }
 .hs-spot__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 html[data-hs-ready] .hs-spot__poster { visibility: hidden; }
+/* no graphics acceleration: no live robot, so the still picture stands on every spot */
+html[data-hs-lite] .hs-spot:not(.hs-hero)::after { content: ""; position: absolute; left: -25%; bottom: -10%; width: 150%; aspect-ratio: 1 / 1; background: url("/hyperso/wave.webp") center / contain no-repeat; }
 
 /* the playbook: he stands on top of the Master Playbook card and prepares it */
 .hs-playbook.hs-spot { --w: 158px; position: absolute; left: 50%; bottom: calc(100% - 5px); translate: -50% 0; }
