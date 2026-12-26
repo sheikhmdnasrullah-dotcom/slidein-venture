@@ -24,7 +24,7 @@ export default function UseCasesTeaser() {
         <div className="hs-who">
           <Spot act="greet" />
         </div>
-        <SplitTitle className="sb-h" parts={['For every team that ', { mark: 'writes to its customers' }, '.']} />
+        <SplitTitle className="sb-h" parts={['For sites that ', { mark: 'already have cameras' }, '.']} />
         <ul className="uw-wall">
           {SHOWN.map((u, i) => (
             <li key={u.slug} style={{ ['--i' as string]: i }}>

@@ -1,113 +1,51 @@
 'use client';
 
 /**
- * DASHBOARD: the operating view of one run. Five screens, each its own idea:
- *   Overview   what needs you, and the last things that happened
- *   Prospects  one table, a status for each person
- *   Approvals  the draft, its sources, and the checks, with the one button that sends
- *   Replies    a list and the thread beside it
- *   Activity   the ledger, in order
- * Everything on screen is the sample run from how-it-works-video/data/fixtures.ts
- * (the same people and the same morning the rest of the site uses). No stage
- * wizard, no icons, no placeholder bars: a plain, quiet workspace.
+ * DASHBOARD: the planned screens, filled with example data.
+ *   Today     what needs you, and the camera health
+ *   Alerts    a list and the clip beside it, with the two buttons
+ *   Reports   the week, event by event
+ *   Privacy   where processing happens
  */
 
 import '@/app/styles/dashboard.css';
-import { Check } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
-import {
-  business,
-  checks,
-  email,
-  findings,
-  held,
-  ledger,
-  match,
-  rawRecords,
-  replies,
-} from '@/how-it-works-video/data/fixtures';
+import { Cctv, Check, X } from 'lucide-react';
+import { useState } from 'react';
+import CameraView from '@/components/Sections/CameraView';
+import { EXAMPLE, alert, cameraHealth, escalation, report, rules, site } from '@/content/cameraRun';
+import { PRIVACY_RULES } from '@/content/useCases';
 
-type View = 'overview' | 'prospects' | 'approvals' | 'replies' | 'activity';
+type View = 'today' | 'alerts' | 'reports' | 'privacy';
 
 const NAV: { id: View; label: string; count?: number }[] = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'prospects', label: 'Prospects', count: 3 },
-  { id: 'approvals', label: 'Approvals', count: 1 },
-  { id: 'replies', label: 'Replies', count: replies.length },
-  { id: 'activity', label: 'Activity', count: ledger.length },
+  { id: 'today', label: 'Today' },
+  { id: 'alerts', label: 'Alerts', count: rules.length },
+  { id: 'reports', label: 'Reports' },
+  { id: 'privacy', label: 'Privacy' },
 ];
 
-const initials = (n: string) =>
-  n
-    .split(' ')
-    .map((p) => p[0])
-    .join('')
-    .slice(0, 2);
-
-const person = rawRecords[0]; // Emily Foster, the prospect this run follows
-const other = rawRecords[2]; // Daniel Reyes
-
-/* the draft with its personalized lines marked, each pointing at a source */
-function Draft() {
-  const body = email.lines[1];
-  const out: ReactNode[] = [];
-  let rest = body;
-  email.personalized.forEach((p, k) => {
-    const at = rest.indexOf(p.span);
-    if (at < 0) return;
-    out.push(rest.slice(0, at));
-    out.push(
-      <span key={p.finding} className="dbx-pers">
-        {p.span}
-        <sup>{k + 1}</sup>
-      </span>,
-    );
-    rest = rest.slice(at + p.span.length);
-  });
-  out.push(rest);
-  return (
-    <div className="dbx-mail">
-      <p>{email.lines[0]}</p>
-      <p>{out.map((n, i) => <span key={i}>{n}</span>)}</p>
-      <p>{email.lines[2]}</p>
-      <p>{email.lines[3]}</p>
-      <p className="dbx-sig">{email.lines[4]}</p>
-    </div>
-  );
-}
-
-function Overview({ go }: { go: (v: View) => void }) {
-  const rows = [
-    { tone: 'now', who: person.name, what: `Draft ready: ${email.subject}`, to: 'approvals' as View, cta: 'Review' },
-    { tone: 'hold', who: held.who, what: `Held: ${held.reason.toLowerCase()}`, to: 'prospects' as View, cta: 'Open' },
-    { tone: 'done', who: replies[1].from, what: `Replied: ${replies[1].intent.toLowerCase()}, suppressed`, to: 'replies' as View, cta: 'Read' },
-  ];
+function Today({ go }: { go: (v: View) => void }) {
   return (
     <div className="dbx-pane">
       <section>
         <h3 className="dbx-h">Needs you</h3>
-        <ul className="dbx-list">
-          {rows.map((r) => (
-            <li key={r.who} className="dbx-row" data-tone={r.tone}>
-              <i className="dbx-dot" aria-hidden="true" />
-              <span className="dbx-grow">
-                <b>{r.who}</b>
-                <em>{r.what}</em>
-              </span>
-              <button type="button" className="dbx-link" onClick={() => go(r.to)}>
-                {r.cta}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="dbx-row" data-tone="now">
+          <i className="dbx-dot" aria-hidden />
+          <span className="dbx-grow">
+            <b>{alert.title}</b>
+            <em>{alert.detail}, sent to the {alert.to.toLowerCase()}</em>
+          </span>
+          <button type="button" className="dbx-link" onClick={() => go('alerts')}>Review</button>
+        </div>
       </section>
       <section>
-        <h3 className="dbx-h">Latest</h3>
+        <h3 className="dbx-h">Cameras</h3>
         <ul className="dbx-feed">
-          {ledger.slice(-3).map(([t, what]) => (
-            <li key={t + what}>
-              <time>{t}</time>
-              <span>{what}</span>
+          {cameraHealth.map(([name, state]) => (
+            <li key={name}>
+              <Cctv size={20} strokeWidth={1.6} aria-hidden />
+              <span>{name}</span>
+              {state === 'Online' ? <Check aria-label={state} size={16} color="#13775d" /> : <em>{state}</em>}
             </li>
           ))}
         </ul>
@@ -116,109 +54,20 @@ function Overview({ go }: { go: (v: View) => void }) {
   );
 }
 
-function Prospects() {
-  const rows = [
-    { n: person.name, t: person.title, o: person.org, s: 'CSV, directory', st: `Matched: ${match.offer}`, tone: 'now' },
-    { n: other.name, t: other.title, o: other.org, s: other.source, st: 'Suppressed', tone: 'done' },
-    { n: held.who, t: '—', o: '—', s: '—', st: 'Held', tone: 'hold' },
-  ];
-  return (
-    <div className="dbx-pane dbx-pane--wide">
-      <table className="dbx-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Company</th>
-            <th>Source</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.n}>
-              <td>
-                <span className="dbx-av">{initials(r.n)}</span>
-                <span className="dbx-name">
-                  <b>{r.n}</b>
-                  <em>{r.t}</em>
-                </span>
-              </td>
-              <td>{r.o}</td>
-              <td className="dbx-mute">{r.s}</td>
-              <td>
-                <span className="dbx-tag" data-tone={r.tone}>
-                  {r.st}
-                </span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Approvals() {
-  const [approved, setApproved] = useState(false);
-  return (
-    <div className="dbx-pane dbx-pane--split">
-      <article className="dbx-doc">
-        <header>
-          <p className="dbx-k">To</p>
-          <p>{email.to}</p>
-          <h3 className="dbx-subject">{email.subject}</h3>
-        </header>
-        <Draft />
-        <ol className="dbx-src">
-          {email.personalized.map((p) => {
-            const f = findings.find((x) => x.id === p.finding);
-            return (
-              <li key={p.finding}>
-                {f?.text}
-                <code>{f?.source}</code>
-              </li>
-            );
-          })}
-        </ol>
-      </article>
-      <aside className="dbx-side">
-        <h3 className="dbx-h">Checks</h3>
-        <ul className="dbx-checks">
-          {checks.map((c) => (
-            <li key={c}>
-              <Check size={13} strokeWidth={2.4} aria-hidden="true" />
-              {c}
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="dbx-btn" data-done={approved} onClick={() => setApproved(true)} disabled={approved}>
-          {approved ? (
-            <>
-              <Check size={14} strokeWidth={2.4} aria-hidden="true" /> Approved
-            </>
-          ) : (
-            'Approve'
-          )}
-        </button>
-      </aside>
-    </div>
-  );
-}
-
-function Replies() {
+function Alerts() {
   const [sel, setSel] = useState(0);
-  const r = replies[sel];
-  const optOut = r.intent === 'Opt-out';
+  const [done, setDone] = useState<Record<number, string>>({});
+  const r = rules[sel];
   return (
     <div className="dbx-pane dbx-pane--split dbx-pane--replies">
       <ul className="dbx-inbox">
-        {replies.map((x, i) => (
-          <li key={x.from}>
+        {rules.map((x, i) => (
+          <li key={x.zone}>
             <button type="button" className="dbx-msg" aria-pressed={sel === i} onClick={() => setSel(i)}>
-              <span className="dbx-av">{initials(x.from)}</span>
+              <span className="dbx-av">{i + 1}</span>
               <span className="dbx-grow">
-                <b>{x.from}</b>
-                <em>{x.text}</em>
+                <b>{x.zone}</b>
+                <em>{x.rule}</em>
               </span>
             </button>
           </li>
@@ -226,24 +75,56 @@ function Replies() {
       </ul>
       <article className="dbx-thread" key={sel}>
         <header>
-          <h3 className="dbx-subject">{r.from}</h3>
-          <span className="dbx-tag" data-tone={optOut ? 'done' : 'now'}>
-            {r.intent}
+          <h3 className="dbx-subject">{r.rule}</h3>
+          <span className="dbx-tag" data-tone={done[sel] ? 'done' : 'now'}>
+            {done[sel] ?? 'Open'}
           </span>
         </header>
-        <p className="dbx-quote">{r.text}</p>
-        <p className="dbx-note">{optOut ? ledger[ledger.length - 1][1] : `Reply to: ${email.subject}`}</p>
+
+        <CameraView label={r.zone} />
+        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          <button type="button" className="dbx-btn" onClick={() => setDone({ ...done, [sel]: 'Fixed' })}>
+            <Check size={14} strokeWidth={2.4} aria-hidden="true" /> Fixed
+          </button>
+          <button type="button" className="dbx-btn" onClick={() => setDone({ ...done, [sel]: 'Not an issue' })}>
+            <X size={14} strokeWidth={2.4} aria-hidden="true" /> Not an issue
+          </button>
+        </div>
       </article>
     </div>
   );
 }
 
-function Activity() {
+function Reports() {
   return (
     <div className="dbx-pane dbx-pane--wide">
+      <table className="dbx-table">
+        <thead>
+          <tr>
+            <th>Zone</th>
+            <th>Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          {report.map((r) => (
+            <tr key={r.zone}>
+              <td>
+                <span className="dbx-name">
+                  <b>{r.zone}</b>
+                </span>
+              </td>
+              <td>
+                <span className="dbx-tag" data-tone={r.tag === 'Fixed' ? 'now' : 'done'}>
+                  {r.tag}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <ol className="dbx-timeline">
-        {ledger.map(([t, what], i) => (
-          <li key={t + what} data-last={i === ledger.length - 1}>
+        {escalation.map(([t, what], i) => (
+          <li key={t} data-last={i === escalation.length - 1}>
             <time>{t}</time>
             <i aria-hidden="true" />
             <span>{what}</span>
@@ -254,8 +135,23 @@ function Activity() {
   );
 }
 
+function Privacy() {
+  return (
+    <div className="dbx-pane dbx-pane--wide">
+      <ul className="dbx-checks">
+        {PRIVACY_RULES.slice(0, 4).map((c) => (
+          <li key={c}>
+            <Check size={13} strokeWidth={2.4} aria-hidden="true" />
+            {c}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function Dashboard() {
-  const [view, setView] = useState<View>('overview');
+  const [view, setView] = useState<View>('today');
   return (
     <div className="dbx" data-testid="dashboard">
       <div className="dbx-bar">
@@ -264,8 +160,8 @@ export default function Dashboard() {
           <i />
           <i />
         </span>
-        <b>{business.name}</b>
-        <span className="dbx-profile">{business.profile}</span>
+        <b>{site.name}</b>
+        <span className="dbx-profile">{EXAMPLE}</span>
       </div>
       <div className="dbx-body">
         <nav className="dbx-nav" aria-label="Dashboard">
@@ -283,11 +179,10 @@ export default function Dashboard() {
           ))}
         </nav>
         <div className="dbx-main" key={view}>
-          {view === 'overview' && <Overview go={setView} />}
-          {view === 'prospects' && <Prospects />}
-          {view === 'approvals' && <Approvals />}
-          {view === 'replies' && <Replies />}
-          {view === 'activity' && <Activity />}
+          {view === 'today' && <Today go={setView} />}
+          {view === 'alerts' && <Alerts />}
+          {view === 'reports' && <Reports />}
+          {view === 'privacy' && <Privacy />}
         </div>
       </div>
     </div>

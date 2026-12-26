@@ -130,12 +130,8 @@
 .wf-row[data-layout="flip"] .wf-stage::before { transform: rotate(-4deg) translate(-14px, 10px); }
 .wf-row[data-layout="flip"] .wf-stage::after { transform: rotate(3.5deg) translate(16px, 6px); }
 
-/* Outreach: an air mail border around the envelope's face */
-.wf-row[data-layout="stagger"] .wf-stage {
-  border: 11px solid transparent; border-radius: 0; background: oklch(97.5% 0.012 85);
-  border-image: repeating-linear-gradient(135deg, var(--color-brand) 0 16px, oklch(97.5% 0.012 85) 16px 26px, oklch(30% 0.05 250) 26px 42px, oklch(97.5% 0.012 85) 42px 52px) 11;
-  padding: clamp(28px, 4vw, 56px);
-}
+/* Escalate: a plain warm ground */
+.wf-row[data-layout="stagger"] .wf-stage { background: oklch(97.5% 0.012 85); padding: clamp(28px, 4vw, 56px); }
 
 /* Converse: overlapping speech circles, one for each side of the thread */
 .wf-row[data-layout="center"] .wf-stage {
@@ -171,18 +167,6 @@
 /* Personalize: a warm light follows the card's edge */
 .wf-row[data-layout="dark"]::before { transition: transform 900ms var(--wf-expo); }
 @media (hover: hover) and (pointer: fine) { .wf-row[data-layout="dark"]:hover::before { transform: translate(-6%, -8%) scale(1.08); } }
-
-/* Outreach: a blank postage stamp and a postmark in the corner of the envelope */
-.wf-row[data-layout="stagger"] .wf-stage::before {
-  content: ""; position: absolute; z-index: 0; top: 18px; right: 22px; width: 64px; height: 78px; transform: rotate(4deg);
-  background: rgb(255 98 0 / 0.12); outline: 2px dashed oklch(20.5% 0 0 / 0.32); outline-offset: -7px;
-  box-shadow: 0 0 0 5px oklch(97.5% 0.012 85), 0 0 0 6px oklch(20.5% 0 0 / 0.12);
-}
-.wf-row[data-layout="stagger"] .wf-stage::after {
-  content: ""; position: absolute; z-index: 0; top: 30px; right: 70px; width: 92px; height: 92px; border-radius: 50%; transform: rotate(-12deg);
-  background: repeating-radial-gradient(circle, transparent 0 38px, oklch(20.5% 0 0 / 0.28) 38px 39.5px, transparent 39.5px 100px);
-  -webkit-mask: linear-gradient(90deg, #000 62%, transparent); mask: linear-gradient(90deg, #000 62%, transparent);
-}
 
 /* Converse: the speech circles drift slowly, each on its own beat */
 @keyframes wf-drift { 0% { background-position: 0 0, 0 0, 0 0, 0 0; } 100% { background-position: 14px 10px, -16px -12px, 10px -8px, 0 0; } }

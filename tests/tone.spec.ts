@@ -19,7 +19,7 @@ import { test, expect } from '@playwright/test';
  * fact a broken test.
  */
 
-const ROUTES = ['/', '/pricing', '/process', '/portfolio', '/contact'];
+const ROUTES = ['/', '/hyperso', '/hyperso/use-cases', '/hyperso/pricing', '/contact'];
 
 /* The origin is configurable because another app may already hold :3000 on
    this machine. Default stays the documented local server. */

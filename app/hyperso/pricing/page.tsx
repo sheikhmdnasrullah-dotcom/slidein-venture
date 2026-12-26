@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 
 export default function PricingPage() {
   return (
-    <main className="min-h-svh">
+    <div className="hs-pricing min-h-svh">
       <section className="mx-auto flex min-h-svh w-full max-w-[900px] flex-col items-center justify-center px-6 text-center md:px-10">
         <VolumePrice />
         <Spot act="celebrate" className="hs-price" />
       </section>
-    </main>
+    </div>
   );
 }

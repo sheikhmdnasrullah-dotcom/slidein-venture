@@ -4,13 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/sanitise-steps.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "lint:story": "node design-reference/stages-lint.mjs",
-    "video:shots": "node scripts/video-shots.mjs",
-    "video:check": "node scripts/video-check.mjs"
+    "lint": "eslint"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",

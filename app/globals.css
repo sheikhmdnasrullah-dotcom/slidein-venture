@@ -33,7 +33,6 @@
 @import "./styles/workflow.css";
 /* The staged scene layer: people, devices, dressing, beat choreography. */
 @import "./styles/scenes-rich.css";
-@import "../how-it-works-video/styles/video-player.css";
 @import "lenis/dist/lenis.css";
 @import "tw-animate-css";
 @import "./styles/diffusion-day.css";

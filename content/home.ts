@@ -93,11 +93,13 @@ export const HOME = {
     primaryHref: '/contact', // the existing conversion URL
     secondaryHref: '/hyperso#workflow',
   },
-  /* The three hero lines; the word at the end of line 2 rotates (needs / behavior / intent). */
-  heroLines: {
-    line1: 'An agentic system that',
-    line2: "analyzes each customer’s",
-    line3: 'and sends hyper-personalized emails at scale.',
+  /* Hero film copy; the support line names every detected rule. */
+  heroFilm: {
+    headline: 'AI safety and operations layer for commercial CCTV.',
+    support: 'We are building a system that watches your cameras for blocked exits, forklift zones and aisles, and tells the right person.',
+    description: 'Planned simulation. A forklift leaves a pallet in front of a fire exit. The camera already on site shows the exit is blocked, a supervisor gets one alert, and the exit is cleared. HyperSo assists supervisors. It is not a certified life-safety system.',
+    /* Shown under the film. The film itself carries no labels, so this line must stay. */
+    note: 'Planned. Illustrative simulation.',
   },
   icpTagline: 'Everything starts with preparing your Master Business Playbook',
   persistentKnowledgeTagline:

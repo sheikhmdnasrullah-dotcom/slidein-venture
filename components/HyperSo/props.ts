@@ -67,12 +67,12 @@ const gear = (R: number, teeth: number, m: THREE.Material) => {
   const hole = new THREE.Path(); hole.absarc(0, 0, R * 0.3, 0, Math.PI * 2, true); s.holes.push(hole);
   return extrude(s, 0.09, m);
 };
-const envelope = () => {
+/* a short clip: a dark screen with a play mark */
+const clip = () => {
   const g = group();
   add(g, box(0.72, 0.48, 0.07, C.ivory, 0.03));
-  add(g, box(0.42, 0.018, 0.012, C.tan), [-0.175, 0.095, 0.042], [0, 0, -0.52]);
-  add(g, box(0.42, 0.018, 0.012, C.tan), [0.175, 0.095, 0.042], [0, 0, 0.52]);
-  add(g, rod(0.07, 0.07, 0.03, C.orange), [0, -0.01, 0.05], [Math.PI / 2, 0, 0]);
+  add(g, box(0.62, 0.38, 0.02, C.glass, 0.02), [0, 0, 0.035]);
+  add(g, mesh(new THREE.ConeGeometry(0.085, 0.13, 3), C.orange), [0.01, 0, 0.06], [0, 0, -Math.PI / 2]);
   return g;
 };
 const bubble = (m: THREE.Material, tail: 1 | -1) => {
@@ -218,12 +218,12 @@ const SETS: Record<PropSet, (k: Kit) => Draw> = {
       mark.scale.setScalar(slot >= 3 ? pop(u, 6.7) : 0);
     };
   },
-  /* Personalize: one letter, written for one person, from what is known about them */
+  /* Alert: the zone is marked on the camera view and one person is told */
   personalize: ({ part }) => {
     const sheet = part([-0.2, 0.62, 0.97], true); sheet.rotation.set(-0.3, 0.05, 0.02);
-    add(sheet, box(0.74, 0.62, 0.035, C.ivory, 0.017));
-    const rows = [line(sheet, 0.22, 0.07, C.orange, [-0.29, 0.2, 0.025]), line(sheet, 0.56, 0.034, C.graphite, [-0.29, 0.07, 0.025]),
-      line(sheet, 0.48, 0.034, C.orange, [-0.29, -0.02, 0.025]), line(sheet, 0.54, 0.034, C.graphite, [-0.29, -0.11, 0.025]), line(sheet, 0.3, 0.034, C.graphite, [-0.29, -0.2, 0.025])];
+    add(sheet, box(0.74, 0.62, 0.035, C.graphite, 0.017));
+    const rows = [line(sheet, 0.22, 0.07, C.ivory, [-0.29, 0.2, 0.025]), line(sheet, 0.52, 0.03, C.orange, [-0.26, 0.08, 0.025]),
+      line(sheet, 0.52, 0.03, C.orange, [-0.26, -0.18, 0.025]), line(sheet, 0.18, 0.12, C.silver, [-0.19, -0.05, 0.025]), line(sheet, 0.12, 0.17, C.tan, [0.07, -0.03, 0.025])];
     const seal = add(sheet, group(), [0.25, -0.2, 0.04]); add(seal, rod(0.085, 0.085, 0.035, C.deep), [0, 0, 0], [Math.PI / 2, 0, 0]); add(seal, tick(0.1, C.white), [0, 0, 0.032]);
     const pen = part([0, 0, 0], true); const shaft = add(pen, group(), [0, 0, 0], [0.55, 0, -0.75]);
     add(shaft, rod(0.032, 0.032, 0.34, C.graphite), [0, 0.02, 0]); add(shaft, rod(0.034, 0.034, 0.06, C.orange), [0, 0.21, 0]);
@@ -248,16 +248,16 @@ const SETS: Record<PropSet, (k: Kit) => Draw> = {
       seal.scale.setScalar(u > 5.5 ? pop(u, 5.5) : 0);
     };
   },
-  /* Outreach: he waits for the yes, then flies the letter out */
+  /* Escalate: he waits for a tap, then flies the clip to the next person */
   outreach: ({ part }) => {
-    const held = part([0, 0, 0], true); add(held, envelope());
+    const held = part([0, 0, 0], true); add(held, clip());
     const gate = part([-1.36, 1.72, 0.05]);
     const wait = add(gate, group()); add(wait, rod(0.25, 0.25, 0.07, C.ivory), [0, 0, 0], [Math.PI / 2, 0, 0]); const rim = add(wait, ring(0.25, 0.028, C.orange)); add(wait, box(0.045, 0.15, 0.03, C.graphite), [0, 0.05, 0.05]); const hand = add(wait, box(0.1, 0.045, 0.03, C.graphite), [0.045, -0.005, 0.05]);
     const yes = add(gate, badge(0.27));
     /* sparks that pour from under his feet and fall away along the path he has just flown */
     const trail = Array.from({ length: 16 }, (_, i) => { const o = part([0, 0, 0]); add(o, ball(0.07, glow(i % 3 ? '#FF6112' : '#FFB48A', 0.85))); return o.children[0]; });
     const puffs = [-0.5, -0.17, 0.2, 0.52].map((x, i) => { const o = part([x, 0.08, 0.15 - (i % 2) * 0.3]); const m = glow('#D9CFC3', 0.8); add(o, ball(0.16, m)); return { o: o.children[0], m }; });
-    const sent = part([0, 0, 0]); const away = add(sent, envelope());
+    const sent = part([0, 0, 0]); const away = add(sent, clip());
     return (u, w, t) => {
       const k = w.fly / Math.max(0.01, w.fly + w['stop-and-ask'] + w.wave);
       held.position.set(lerp(1.17, 1.45, k), lerp(1.62, 1.58, k) + Math.sin(t * 5) * 0.012, lerp(0.68, 0.36, k));

@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/video-lab', '/design-system', '/journey-check', '/preview-managed', '/workspace', '/process-delivery', '/connect'],
+      disallow: ['/design-system', '/connect'],
     },
     sitemap: `${SITE_ORIGIN}/sitemap.xml`,
   };

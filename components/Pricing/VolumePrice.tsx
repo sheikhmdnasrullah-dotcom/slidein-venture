@@ -1,25 +1,25 @@
 'use client';
 
 /**
- * The pricing headline: "We'll manage your [volume] outreach emails per month
- * for $[price]/month". The blank is a real input styled as part of the line.
- * On load the default number is typed in once, the underline draws left to
- * right and a caret blinks after it; any interaction ends the intro at once.
- * Prices come from monthlyPriceUsd() in content/pricing.ts.
+ * The pricing headline: "We'll watch your [number] cameras for $[price] a month". The blank is a
+ * real input styled as part of the line. On load the default number is typed in once, the
+ * underline draws left to right and a caret blinks after it; any interaction ends the intro.
+ * Prices come from content/pricing.ts.
  */
 
 import { useEffect, useState } from 'react';
-import { PRICING, monthlyPriceUsd } from '@/content/pricing';
+import { AUDIT_USD, DEFAULT_CAMERAS, MAX_CAMERAS, packageFor } from '@/content/pricing';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 const TYPE_DELAY_MS = 700; // underline draws first
 const TYPE_STEP_MS = 170;
 
 export default function VolumePrice() {
-  const [emails, setEmails] = useState<number>(PRICING.includedEmails);
+  const [cameras, setCameras] = useState<number>(DEFAULT_CAMERAS);
   const [typed, setTyped] = useState<number | null>(0); // null = intro over
 
-  const value = emails === 0 ? '' : fmt(emails);
+  const plan = cameras > 0 ? packageFor(cameras) : undefined;
+  const value = cameras === 0 ? '' : fmt(cameras);
   const shown = typed === null ? value : value.slice(0, typed);
 
   /* intro: type the default number once; skipped under reduced motion */
@@ -28,7 +28,7 @@ export default function VolumePrice() {
       const skip = setTimeout(() => setTyped(null), 0);
       return () => clearTimeout(skip);
     }
-    const full = fmt(PRICING.includedEmails).length;
+    const full = fmt(DEFAULT_CAMERAS).length;
     let n = 0;
     let timer: ReturnType<typeof setTimeout>;
     const step = () => {
@@ -44,11 +44,12 @@ export default function VolumePrice() {
 
   const onChange = (raw: string) => {
     endIntro();
-    const digits = raw.replace(/\D/g, '').slice(0, 7);
-    setEmails(digits === '' ? 0 : Math.min(Number(digits), PRICING.maxEmails));
+    const digits = raw.replace(/\D/g, '').slice(0, 4);
+    setCameras(digits === '' ? 0 : Math.min(Number(digits), MAX_CAMERAS));
   };
 
   return (
+    <>
     <h1 className="font-display-xl text-[clamp(2.2rem,5.4vw,4.1rem)] leading-[1.1] text-[var(--on-surface)]">
       <style>{`
         .vp-field{position:relative;display:inline-block;padding:0 .08em;max-width:85vw;cursor:text}
@@ -67,7 +68,7 @@ export default function VolumePrice() {
         @media (prefers-reduced-motion:reduce){.vp-caret{animation:none}.vp-intro::after{animation:none}}
       `}</style>
       <span className="block">
-        We&rsquo;ll manage your{' '}
+        We&rsquo;ll watch your{' '}
         <span className="vp-field vp-intro">
           <span className="vp-size" aria-hidden="true">
             {value || '0'}
@@ -86,7 +87,7 @@ export default function VolumePrice() {
             inputMode="numeric"
             autoComplete="off"
             placeholder="0"
-            aria-label="Outreach emails per month"
+            aria-label="Number of cameras"
             className="vp-input"
           />
           <span className="vp-ghost" aria-hidden="true">
@@ -95,10 +96,15 @@ export default function VolumePrice() {
           </span>
         </span>
       </span>
-      <span className="block">outreach emails per month</span>
+      <span className="block">cameras</span>
       <span className="block" aria-live="polite">
-        for ${fmt(monthlyPriceUsd(emails))}
+        {plan ? `for $${fmt(plan.monthly)} a month` : cameras > 0 ? 'with a quote from us' : 'for …'}
       </span>
     </h1>
+    <p className="font-body mt-6 max-w-[46ch] text-[var(--muted)]">
+      {plan ? `${plan.name}: up to ${plan.upTo} cameras, plus $${fmt(plan.setup)} setup. ` : ''}
+      It starts with a 14-day Floor Audit for ${AUDIT_USD}, credited if you continue. Planned US dollar prices; HyperSo is still being built.
+    </p>
+    </>
   );
 }

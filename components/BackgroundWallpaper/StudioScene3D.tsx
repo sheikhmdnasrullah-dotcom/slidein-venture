@@ -242,104 +242,27 @@ function useStudioMaterials() {
 type StudioMaterials = ReturnType<typeof useStudioMaterials>;
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   1. CUSTOM 3D EXECUTIVE ENVELOPE & EMBOSSED WAX SEAL
+   1. CAMERA TILE
    ═══════════════════════════════════════════════════════════════════════════ */
 
-function EnvelopeSculpture({
+function CameraSculpture({
   materials,
   shadowTex,
 }: {
   materials: StudioMaterials;
   shadowTex: THREE.CanvasTexture | null;
 }) {
-  const geometries = useMemo(() => {
-    // Authentic MacBook Mail Sky-Blue Squircle Icon Base
-    const squircleTile = new THREE.ExtrudeGeometry(createRoundedRectShape(2.24, 2.24, 0.5), {
-      depth: 0.12,
-      bevelEnabled: true,
-      bevelThickness: 0.035,
-      bevelSize: 0.035,
-      bevelSegments: 5,
-    });
-
-    // Crisp White Envelope Pocket Centered Inside the Sky-Blue Squircle
-    const envBase = new THREE.ExtrudeGeometry(createRoundedRectShape(1.58, 1.08, 0.1), {
-      depth: 0.045,
-      bevelEnabled: true,
-      bevelThickness: 0.015,
-      bevelSize: 0.015,
-      bevelSegments: 4,
-    });
-
-    const flapExtrude = {
-      depth: 0.022,
-      bevelEnabled: true,
-      bevelThickness: 0.008,
-      bevelSize: 0.008,
-      bevelSegments: 3,
-    };
-
-    // Upper V-Flap of Envelope
-    const topFlap = new THREE.ExtrudeGeometry(
-      createPolygonShape([
-        [-0.76, 0.51],
-        [0.76, 0.51],
-        [0, -0.08],
-      ]),
-      flapExtrude
-    );
-
-    const leftFlap = new THREE.ExtrudeGeometry(
-      createPolygonShape([
-        [-0.76, 0.48],
-        [-0.04, -0.02],
-        [-0.76, -0.5],
-      ]),
-      flapExtrude
-    );
-
-    const rightFlap = new THREE.ExtrudeGeometry(
-      createPolygonShape([
-        [0.76, 0.48],
-        [0.76, -0.5],
-        [0.04, -0.02],
-      ]),
-      flapExtrude
-    );
-
-    const bottomFlap = new THREE.ExtrudeGeometry(
-      createPolygonShape([
-        [-0.75, -0.51],
-        [-0.12, 0.02],
-        [0.12, 0.02],
-        [0.75, -0.51],
-      ]),
-      flapExtrude
-    );
-
-    // Sky-Blue V-Chevron Crease inside the White Envelope so the Mail Flap is Crisp
-    const vCrease = new THREE.ExtrudeGeometry(
-      createPolygonShape([
-        [-0.76, 0.48],
-        [0, -0.14],
-        [0.76, 0.48],
-        [0.76, 0.38],
-        [0, -0.24],
-        [-0.76, 0.38],
-      ]),
-      { depth: 0.028, bevelEnabled: false }
-    );
-
-    return {
-      squircleTile,
-      envBase,
-      topFlap,
-      leftFlap,
-      rightFlap,
-      bottomFlap,
-      vCrease,
-    };
-  }, []);
+  const tile = useMemo(
+    () =>
+      new THREE.ExtrudeGeometry(createRoundedRectShape(2.24, 2.24, 0.5), {
+        depth: 0.12,
+        bevelEnabled: true,
+        bevelThickness: 0.035,
+        bevelSize: 0.035,
+        bevelSegments: 5,
+      }),
+    []
+  );
 
   return (
     <group>
@@ -350,175 +273,74 @@ function EnvelopeSculpture({
         </mesh>
       )}
 
-      {/* MacBook Mail Sky-Blue Squircle Backing */}
-      <mesh geometry={geometries.squircleTile} material={materials.macMailSkyBlue} />
+      <mesh geometry={tile} material={materials.brandOrangeWax} />
 
-      {/* Crisp White 3D Envelope Centered on Sky-Blue Squircle */}
-      <group position={[0, 0, 0.135]}>
-        <mesh geometry={geometries.envBase} material={materials.ivoryCeramic} />
-        <mesh
-          geometry={geometries.leftFlap}
-          material={materials.mattePorcelain}
-          position={[0, 0, 0.048]}
-        />
-        <mesh
-          geometry={geometries.rightFlap}
-          material={materials.mattePorcelain}
-          position={[0, 0, 0.052]}
-        />
-        <mesh
-          geometry={geometries.bottomFlap}
-          material={materials.ivoryCeramic}
-          position={[0, 0, 0.06]}
-        />
-        <mesh
-          geometry={geometries.vCrease}
-          material={materials.macMailSkyBlue}
-          position={[0, 0, 0.068]}
-        />
-        <mesh
-          geometry={geometries.topFlap}
-          material={materials.softTouchPaper}
-          position={[0, 0, 0.074]}
-        />
+      {/* bracket, body, hood and lens of a fixed CCTV camera */}
+      <group position={[0, 0, 0.3]}>
+        <mesh position={[-0.62, -0.42, -0.05]} material={materials.ivoryCeramic}>
+          <boxGeometry args={[0.14, 0.62, 0.14]} />
+        </mesh>
+        <mesh position={[-0.4, -0.3, 0]} rotation={[0, 0, 0.6]} material={materials.ivoryCeramic}>
+          <boxGeometry args={[0.55, 0.13, 0.13]} />
+        </mesh>
+        <group position={[0.05, 0.14, 0.06]} rotation={[0, 0, -0.18]}>
+          <mesh material={materials.ivoryCeramic}>
+            <boxGeometry args={[1.2, 0.56, 0.34]} />
+          </mesh>
+          <mesh position={[0.08, 0.34, 0]} material={materials.mattePorcelain}>
+            <boxGeometry args={[1.36, 0.12, 0.42]} />
+          </mesh>
+          <mesh position={[0.68, 0, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.warmEspresso}>
+            <cylinderGeometry args={[0.22, 0.22, 0.18, 36]} />
+          </mesh>
+          <mesh position={[-0.34, 0.02, 0.19]} material={materials.brandOrangeWax}>
+            <sphereGeometry args={[0.07, 20, 14]} />
+          </mesh>
+        </group>
       </group>
     </group>
   );
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   2. CUSTOM 3D FOLDED ORIGAMI PAPER AIRPLANE GLIDER
+   2. ALERT BELL
    ═══════════════════════════════════════════════════════════════════════════ */
 
-function PaperAirplaneSculpture({
+function BellSculpture({
   materials,
   shadowTex,
 }: {
   materials: StudioMaterials;
   shadowTex: THREE.CanvasTexture | null;
 }) {
-  const geometries = useMemo(() => {
-    const plateSettings = {
-      depth: 0.026,
-      bevelEnabled: true,
-      bevelThickness: 0.008,
-      bevelSize: 0.008,
-      bevelSegments: 3,
-    };
-
-    const leftWing = new THREE.ExtrudeGeometry(
-      createPolygonShape([
-        [1.32, 0],
-        [-1.12, 0.94],
-        [-0.74, 0.12],
-      ]),
-      plateSettings
-    );
-
-    const rightWing = new THREE.ExtrudeGeometry(
-      createPolygonShape([
-        [1.32, 0],
-        [-0.74, -0.12],
-        [-1.12, -0.94],
-      ]),
-      plateSettings
-    );
-
-    const leftKeel = new THREE.ExtrudeGeometry(
-      createPolygonShape([
-        [1.3, 0],
-        [-0.74, 0.12],
-        [-0.88, 0],
-      ]),
-      plateSettings
-    );
-
-    const rightKeel = new THREE.ExtrudeGeometry(
-      createPolygonShape([
-        [1.3, 0],
-        [-0.88, 0],
-        [-0.74, -0.12],
-      ]),
-      plateSettings
-    );
-
-    const leftWinglet = new THREE.ExtrudeGeometry(
-      createPolygonShape([
-        [0.45, 0.34],
-        [-1.02, 0.9],
-        [-1.12, 0.94],
-      ]),
-      plateSettings
-    );
-
-    const noseCap = new THREE.ExtrudeGeometry(
-      createPolygonShape([
-        [1.34, 0],
-        [0.62, 0.25],
-        [0.74, 0],
-        [0.62, -0.25],
-      ]),
-      {
-        depth: 0.03,
-        bevelEnabled: true,
-        bevelThickness: 0.009,
-        bevelSize: 0.009,
-        bevelSegments: 3,
-      }
-    );
-
-    return {
-      leftWing,
-      rightWing,
-      leftKeel,
-      rightKeel,
-      leftWinglet,
-      noseCap,
-    };
-  }, []);
+  const body = useMemo(
+    () =>
+      new THREE.LatheGeometry(
+        [
+          [0, 0.92], [0.22, 0.9], [0.45, 0.76], [0.56, 0.45], [0.62, 0.05], [0.72, -0.3], [0.94, -0.55], [0.98, -0.66], [0, -0.66],
+        ].map(([x, y]) => new THREE.Vector2(x, y)),
+        48
+      ),
+    []
+  );
 
   return (
     <group>
       {shadowTex && (
-        <mesh position={[0.1, -0.28, -0.38]}>
-          <planeGeometry args={[3.1, 2.3]} />
+        <mesh position={[0.1, -0.28, -0.9]}>
+          <planeGeometry args={[2.7, 2.5]} />
           <meshBasicMaterial map={shadowTex} transparent depthWrite={false} />
         </mesh>
       )}
 
-      <group rotation={[0.18, -0.24, -0.22]}>
-        <mesh
-          geometry={geometries.leftWing}
-          material={materials.ivoryCeramic}
-          rotation={[0.24, 0, 0]}
-        />
-        <mesh
-          geometry={geometries.rightWing}
-          material={materials.macMailLightBlue}
-          rotation={[-0.24, 0, 0]}
-        />
-        <mesh
-          geometry={geometries.leftKeel}
-          material={materials.macMailSkyBlue}
-          rotation={[0.68, 0, 0]}
-          position={[0, 0, -0.02]}
-        />
-        <mesh
-          geometry={geometries.rightKeel}
-          material={materials.macMailDeepBlue}
-          rotation={[-0.68, 0, 0]}
-          position={[0, 0, -0.02]}
-        />
-        <mesh
-          geometry={geometries.leftWinglet}
-          material={materials.macMailSkyBlue}
-          rotation={[0.42, 0, 0]}
-        />
-        <mesh
-          geometry={geometries.noseCap}
-          material={materials.macMailDeepBlue}
-          position={[0.02, 0, 0.016]}
-        />
+      <group rotation={[0.18, 0, -0.22]}>
+        <mesh geometry={body} material={materials.ivoryCeramic} />
+        <mesh position={[0, 1.02, 0]} material={materials.satinBrass}>
+          <torusGeometry args={[0.13, 0.045, 14, 30]} />
+        </mesh>
+        <mesh position={[0, -0.82, 0]} material={materials.brandOrangeWax}>
+          <sphereGeometry args={[0.2, 24, 18]} />
+        </mesh>
       </group>
     </group>
   );
@@ -926,10 +748,10 @@ function QualificationLoupeSculpture({
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   6. CUSTOM 3D OUTBOUND DISPATCH TABLET & POSTMARK
+   6. PHONE ALERT: a clip and two buttons
    ═══════════════════════════════════════════════════════════════════════════ */
 
-function DispatchTabletSculpture({
+function PhoneAlertSculpture({
   materials,
   shadowTex,
 }: {
@@ -937,64 +759,19 @@ function DispatchTabletSculpture({
   shadowTex: THREE.CanvasTexture | null;
 }) {
   const geometries = useMemo(() => {
-    const tablet = new THREE.ExtrudeGeometry(createRoundedRectShape(2.26, 1.48, 0.16), {
-      depth: 0.068,
-      bevelEnabled: true,
-      bevelThickness: 0.018,
-      bevelSize: 0.018,
-      bevelSegments: 4,
-    });
-
-    const stripeShape = createPolygonShape([
-      [-0.1, 0],
-      [0.08, 0],
-      [0.02, -0.095],
-      [-0.16, -0.095],
-    ]);
-    const stripeGeo = new THREE.ExtrudeGeometry(stripeShape, {
-      depth: 0.016,
-      bevelEnabled: false,
-    });
-
-    const stampBase = new THREE.ExtrudeGeometry(createRoundedRectShape(0.46, 0.54, 0.05), {
-      depth: 0.024,
-      bevelEnabled: true,
-      bevelThickness: 0.006,
-      bevelSize: 0.006,
-      bevelSegments: 2,
-    });
-
-    const stampDot = new THREE.ExtrudeGeometry(createCircleShape(0.1, 32), {
-      depth: 0.016,
-      bevelEnabled: false,
-    });
-
-    const postmarkOuter = new THREE.TorusGeometry(0.19, 0.014, 14, 36);
-    const postmarkInner = new THREE.TorusGeometry(0.12, 0.01, 14, 32);
-
-    const addrBar1 = new THREE.ExtrudeGeometry(createRoundedRectShape(1.06, 0.075, 0.038), {
-      depth: 0.016,
-      bevelEnabled: false,
-    });
-    const addrBar2 = new THREE.ExtrudeGeometry(createRoundedRectShape(1.42, 0.058, 0.028), {
-      depth: 0.014,
-      bevelEnabled: false,
-    });
-    const addrBar3 = new THREE.ExtrudeGeometry(createRoundedRectShape(0.94, 0.058, 0.028), {
-      depth: 0.014,
-      bevelEnabled: false,
-    });
-
+    const slab = (w: number, h: number, r: number, depth: number) =>
+      new THREE.ExtrudeGeometry(createRoundedRectShape(w, h, r), {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: 0.012,
+        bevelSize: 0.012,
+        bevelSegments: 3,
+      });
     return {
-      tablet,
-      stripeGeo,
-      stampBase,
-      stampDot,
-      postmarkOuter,
-      postmarkInner,
-      addrBar1,
-      addrBar2,
-      addrBar3,
+      phone: slab(1.3, 2.2, 0.24, 0.09),
+      screen: slab(1.08, 0.9, 0.1, 0.02),
+      play: new THREE.ExtrudeGeometry(createPolygonShape([[-0.12, 0.16], [0.18, 0], [-0.12, -0.16]]), { depth: 0.02, bevelEnabled: false }),
+      button: slab(0.48, 0.26, 0.09, 0.03),
     };
   }, []);
 
@@ -1002,55 +779,15 @@ function DispatchTabletSculpture({
     <group>
       {shadowTex && (
         <mesh position={[0.1, -0.22, -0.35]}>
-          <planeGeometry args={[3.1, 2.3]} />
+          <planeGeometry args={[2.3, 3.0]} />
           <meshBasicMaterial map={shadowTex} transparent depthWrite={false} />
         </mesh>
       )}
-
-      <mesh geometry={geometries.tablet} material={materials.ivoryCeramic} />
-
-      {/* 6 Classic Air-Mail Border Stripes in Red & Sky Blue */}
-      {[-0.82, -0.48, -0.14, 0.2, 0.54, 0.88].map((xPos, idx) => (
-        <mesh
-          key={idx}
-          geometry={geometries.stripeGeo}
-          material={idx % 2 === 0 ? materials.brandOrangeWax : materials.macMailSkyBlue}
-          position={[xPos, 0.71, 0.078]}
-        />
-      ))}
-
-      {/* Raised Sky-Blue Postage Stamp */}
-      <group position={[0.74, 0.22, 0.078]}>
-        <mesh geometry={geometries.stampBase} material={materials.macMailSkyBlue} />
-        <mesh
-          geometry={geometries.stampDot}
-          material={materials.softTouchPaper}
-          position={[0, 0, 0.022]}
-        />
-      </group>
-
-      {/* Circular Postmark Rings */}
-      <group position={[0.24, 0.22, 0.082]}>
-        <mesh geometry={geometries.postmarkOuter} material={materials.warmStone} />
-        <mesh geometry={geometries.postmarkInner} material={materials.satinBrass} />
-      </group>
-
-      {/* Embossed Routing & Address Bars */}
-      <mesh
-        geometry={geometries.addrBar1}
-        material={materials.warmStone}
-        position={[-0.36, -0.12, 0.078]}
-      />
-      <mesh
-        geometry={geometries.addrBar2}
-        material={materials.warmStone}
-        position={[-0.19, -0.28, 0.078]}
-      />
-      <mesh
-        geometry={geometries.addrBar3}
-        material={materials.warmStone}
-        position={[-0.43, -0.43, 0.078]}
-      />
+      <mesh geometry={geometries.phone} material={materials.ivoryCeramic} />
+      <mesh geometry={geometries.screen} material={materials.warmEspresso} position={[0, 0.34, 0.11]} />
+      <mesh geometry={geometries.play} material={materials.brandOrangeWax} position={[0, 0.34, 0.15]} />
+      <mesh geometry={geometries.button} material={materials.mintEmerald} position={[-0.29, -0.52, 0.11]} />
+      <mesh geometry={geometries.button} material={materials.warmStone} position={[0.29, -0.52, 0.11]} />
     </group>
   );
 }
@@ -1278,24 +1015,24 @@ function StudioStageContent({
       {/* ── 3D Orbital Structures & Bezier Trajectories ───────────────────── */}
       <OrbitalStructures3D materials={materials} reducedMotion={reducedMotion} />
 
-      {/* ── 1. Upper-Left: Executive Envelope & Wax Seal ──────────────────── */}
+      {/* ── 1. Upper-Left: Camera ──────────────────── */}
       <group
         ref={envRef}
         position={[-edgeX, topY, 0.2]}
         rotation={[0.16, 0.32, 0.1]}
         scale={objScale * 0.72}
       >
-        <EnvelopeSculpture materials={materials} shadowTex={shadowTex} />
+        <CameraSculpture materials={materials} shadowTex={shadowTex} />
       </group>
 
-      {/* ── 2. Upper-Right: Folded Origami Paper Glider ───────────────────── */}
+      {/* ── 2. Upper-Right: Alert Bell ───────────────────── */}
       <group
         ref={planeRef}
         position={[edgeX, topY - 0.06, 0.25]}
         rotation={[0.14, -0.38, 0.08]}
         scale={objScale * 0.95}
       >
-        <PaperAirplaneSculpture materials={materials} shadowTex={shadowTex} />
+        <BellSculpture materials={materials} shadowTex={shadowTex} />
       </group>
 
       {/* ── 3. Mid-Left: Precision Research Target (Desktop & Tablet) ─────── */}
@@ -1332,14 +1069,14 @@ function StudioStageContent({
         <QualificationLoupeSculpture materials={materials} shadowTex={shadowTex} />
       </group>
 
-      {/* ── 6. Lower-Right: Outbound Dispatch Tablet & Postmark ───────────── */}
+      {/* ── 6. Lower-Right: Phone Alert ───────────── */}
       <group
         ref={dispatchRef}
         position={[edgeX * 0.96, botY + 0.04, -0.25]}
         rotation={[-0.14, -0.34, 0.1]}
         scale={objScale * 0.88}
       >
-        <DispatchTabletSculpture materials={materials} shadowTex={shadowTex} />
+        <PhoneAlertSculpture materials={materials} shadowTex={shadowTex} />
       </group>
     </group>
   );

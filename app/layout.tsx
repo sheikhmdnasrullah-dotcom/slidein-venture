@@ -6,7 +6,6 @@ import FooterGate from "@/components/Footer/FooterGate";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { IntercomMessenger } from "@/components/IntercomMessenger";
 
-import BackgroundWallpaper from "@/components/BackgroundWallpaper/BackgroundWallpaper";
 import { displayFace } from "./fonts";
 import { cn } from "@/lib/utils";
 import { COMPANY_DESCRIPTION, COMPANY_TAGLINE, SITE_ORIGIN, SOCIAL_LINKS } from "@/lib/site";
@@ -104,7 +103,6 @@ export default function RootLayout({
       <body className="antialiased">
         <script dangerouslySetInnerHTML={{ __html: START_AT_TOP }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
-        <BackgroundWallpaper />
         <SmoothScroll />
         <IntercomMessenger />
         <Navbar />

@@ -181,7 +181,7 @@ function Robot({ box, still, path, onReady }: { box: RefObject<HTMLDivElement | 
     /* on the closing ring the scroll carries him round, so he never leaves it to fly down the page */
     if (f.on && near.dataset.ride !== undefined) f.on = false;
     /* take off */
-    if (!still && !f.on && s.spot && path === s.path && speed > TAKE_OFF && near.dataset.ride === undefined) {
+    if (path !== '/hyperso' && !still && !f.on && s.spot && path === s.path && speed > TAKE_OFF && near.dataset.ride === undefined) {
       s.tl?.kill(); s.tl = null; Object.assign(s.leap, { k: 1, sx: 1, sy: 1 });
       f.on = true; f.calm = 0; f.landing = false;
       f.x = clamp(s.at.x - window.scrollX, 0, vw); f.y = clamp(s.at.y - window.scrollY, s.at.size * 0.2, vh + s.at.size * 0.3);

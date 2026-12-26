@@ -77,3 +77,17 @@ html .pbx-flow { margin-top: clamp(140px, 12vw, 176px); }
   .cl .cl-ring { width: 92%; }
   .cl-runner__track, .cl-runner__pins { width: 92%; }
 }
+
+.hs-pricing {
+  background: radial-gradient(ellipse 42rem 22rem at 50% 76%, #ffdfc6a6, transparent 94%),
+    linear-gradient(#fff, #fcf9f5 60%, #fff);
+}
+.hs-pricing .vp-field {
+  border-radius: .12em .12em 0 0;
+  background-color: #ff65000b;
+  transition: background-color .24s ease, box-shadow .24s ease;
+}
+.hs-pricing .vp-field:focus-within {
+  background-color: #fff;
+  box-shadow: 0 0 0 4px #ff650030;
+}

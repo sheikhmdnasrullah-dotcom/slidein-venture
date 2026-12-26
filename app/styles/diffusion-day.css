@@ -654,7 +654,7 @@ body,
   .uc-stack .uc-fact { padding: 6cqw; border-radius: 3cqw; gap: 3cqw; }
   .uc-stack .uc-fact__stat { font-size: 12cqw; }
   .uc-stack .uc-fact__text { font-size: 4cqw; }
-  .uc-stack .uc-fact--plain { display: none; }
+  .uc-stack .uc-fact--plain { padding: 0; }
   .uc-stack .uc-row, .uc-stack .uc-signals li { font-size: 4cqw; }
   .uc-stack .uc-row { padding: 3cqw 0; gap: 3cqw; }
   .uc-stack .uc-row__dot { width: 2cqw; height: 2cqw; }

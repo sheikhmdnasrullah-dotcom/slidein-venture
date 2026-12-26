@@ -59,17 +59,9 @@ const nextConfig: NextConfig = {
       { source: "/use-cases", destination: "/hyperso/use-cases", permanent: false },
       { source: "/pricing", destination: "/hyperso/pricing", permanent: false },
     ];
-    /* /insights/[slug] is the canonical article location. The old direct
-       article route lives on as a permanent redirect so external links and
-       the article's previously shared URL keep working. */
-    return [
-      ...retired,
-      {
-        source: "/ai-pipeline-emas",
-        destination: "/insights/ai-pipeline-emas",
-        permanent: true,
-      },
-    ];
+    /* retired pages from before HyperSo: send old links home */
+    const gone = ["/insights/:path*", "/ai-pipeline-emas", "/portfolio", "/process-delivery", "/workspace"];
+    return [...retired, ...gone.map((source) => ({ source, destination: "/", permanent: false }))];
   },
 };
 

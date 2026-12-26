@@ -1,49 +1,83 @@
-/* HyperSo hero: the headline introduces the robot standing beside it. Class prefix hh-. */
-.hh { position: relative; z-index: 1; width: min(1200px, 100%); margin-inline: auto; display: grid; justify-items: center; text-align: center;
-  grid-template-areas: "title" "stage" "line"; row-gap: clamp(8px, 2svh, 22px); }
-.hh-dot { color: var(--color-brand); }
-
-.hh-stage { grid-area: stage; position: relative; display: grid; justify-items: center; align-items: end; width: 100%; }
-.hh-stage .hs-hero { --w: min(300px, 70vw, 36svh); position: relative; z-index: 2; }
-
-/* the ground he stands on, which rings when he laughs */
-.hh-floor { position: absolute; left: 50%; bottom: 0; width: min(430px, 90%); aspect-ratio: 4.2 / 1; translate: -50% 48%; pointer-events: none; }
-.hh-floor i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgb(255 97 18 / 0.4); }
-.hh-floor i:first-child { border: 0; background: radial-gradient(closest-side, rgb(255 97 18 / 0.2), rgb(255 97 18 / 0.05) 70%, transparent); }
-.hh-floor i:nth-child(2) { scale: 0.66; }
-.hh-floor i:nth-child(3) { scale: 0.92; opacity: 0.45; }
-.hh-stage[data-talking] .hh-floor i:not(:first-child) { animation: hh-ring 0.95s cubic-bezier(0.16, 1, 0.3, 1) 2 both; }
-.hh-stage[data-talking] .hh-floor i:nth-child(3) { animation-delay: 0.38s; }
-@keyframes hh-ring { from { scale: 0.45; opacity: 0.9; } to { scale: 1.3; opacity: 0; } }
-
-@media (width >= 1000px) {
-  .hh { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); grid-template-areas: "title stage" "line stage"; grid-template-rows: auto auto; align-content: center; align-items: start; justify-items: start; text-align: left; column-gap: 24px; row-gap: 26px; }
-  .hh-stage { align-self: center; justify-self: stretch; padding-top: 30px; }
-  .hh-stage .hs-hero { --w: min(430px, 34vw, 54svh); }
+/* Headline and film. Nothing else competes with them. */
+main .hh-studio {
+  height: auto;
+  min-height: 100svh;
+  padding: 96px 32px 64px;
+  background: #fbf9f6 !important;
 }
-/* the still picture is a capture of the live robot, framed a half wider than his spot */
-.hs-spot.hs-hero .hs-spot__poster { inset: auto auto -10% -25%; width: 150%; max-width: none; height: auto; aspect-ratio: 1 / 1; }
-@media (width < 1000px) { .hh-stage { margin-bottom: 18px; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .hh-stage[data-talking] .hh-floor i { animation: none; }
+.hh {
+  position: relative;
+  width: min(1320px, 100%);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+  grid-template-areas: "title stage";
+  align-items: center;
+  gap: 24px clamp(32px, 4vw, 64px);
 }
-
-/* the words rise in CSS alone: they never wait for scripts or for the 3D robot */
-.hh .hm-w__in { animation: hh-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
-@keyframes hh-rise { from { transform: translateY(150%); } to { transform: none; } }
-.hh[data-seen] .hm-w__in { animation: none; }
-@media (prefers-reduced-motion: reduce) { .hh .hm-w__in { animation: none; } }
-
-/* ── the words: the same type as the SlideIn Venture page (parent.css) ── */
-.hh .hh-title, .hh .hh-line { font-family: var(--font-face-display), Georgia, serif; }
-.hh .hh-title { grid-area: title; margin: 0; font-size: clamp(2.75rem, min(6.2vw, 10.5vh), 5.75rem); font-weight: 600; line-height: 1.02; letter-spacing: -0.03em; color: #17110c; }
-.hh .hh-line { grid-area: line; margin: 0; max-width: 28em; font-size: clamp(1.125rem, 0.85rem + 0.75vw, 1.4375rem); font-weight: 400; line-height: 1.6; text-wrap: pretty; color: #17110c; text-shadow: 0 0 12px #fff, 0 0 4px #fff; }
-.hh-line > span { display: block; }
-.hh-roll { position: relative; display: inline-block; overflow: hidden; vertical-align: top; color: var(--color-brand); font-weight: 600; }
-.hh-roll__word { position: absolute; left: 0; }
-
-@media (width >= 1000px) {
-  .hh .hh-title { align-self: end; white-space: nowrap; }
-  .hh .hh-line { max-width: 25em; }
+.hh .hh-title {
+  margin: 0;
+  font-family: var(--font-face-display), Georgia, serif;
+  color: #17110c;
+  text-wrap: balance;
+  grid-area: title;
+  align-self: center;
+  font-size: clamp(2.9rem, 4.8vw, 4.3rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -.032em;
+}
+.hh-stage {
+  grid-area: stage;
+  align-self: center;
+  width: 100%;
+}
+.hh-monitor {
+  width: 100%;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px #1a0f0833, 0 18px 36px -14px #2d1a0d59, 0 48px 80px -28px #5e321f52;
+}
+.hh-movie {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  border-radius: 18px;
+  background: #2a2521;
+}
+.hh-under {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+}
+.hh-under p { margin: 0; font-size: 14px; line-height: 1.3; color: #6d5b4e; }
+.hh-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -14px;
+  color: #6d5b4e;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.hh-toggle:hover { color: #17110c; }
+.hh-toggle:focus-visible { outline: 3px solid var(--color-brand); outline-offset: -4px; }
+@media (width < 1000px) {
+  main .hh-studio { padding: 86px 18px 48px; }
+  .hh {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "stage";
+    gap: clamp(16px, 2.75svh, 30px);
+    text-align: center;
+    justify-items: center;
+  }
+  .hh .hh-title { max-width: 22ch; font-size: clamp(1.85rem, 8.3vw, 3.4rem); line-height: 1.08; }
+  .hh-stage { width: min(100%, 640px); }
+  .hh-monitor, .hh-movie { border-radius: 12px; }
 }

@@ -1,184 +1,115 @@
 'use client';
 
-/**
- * HERO: meet HyperSo. The robot waves and laughs, silently, while the headline introduces it and
- * the product sentence follows. The page plays no sound and has no sound button. Copy comes from
- * content/home.ts; "Meet HyperSo." is the owner's words.
- */
-
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import '@/app/styles/hero-meet.css';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Pause, Play } from 'lucide-react';
+import Image from 'next/image';
 import { HOME } from '@/content/home';
-import Spot from '@/components/HyperSo/Spot';
 import { BAND_DISORDER } from '@/content/stages';
 
-const WORDS = ['needs', 'behavior', 'intent'] as const;
-const EASE_WORD = [0.65, 0, 0.35, 1] as const; // ease-in-out
-const MOVE_S = 0.45;
-const HOLD_MS = 2000;
-const FIRST_CHANGE_MS = 3600; // entrance (~2s) + one hold
+/* POSTER is the film's first frame, so playback starts without a jump.
+   STILL is the detection itself: shown when the film will not play. */
+const POSTER = '/hyperso/exit-poster.webp';
+const STILL = '/hyperso/exit-still.webp';
 
-/**
- * Inline vertical word rotator. The slot is as wide as "behavior" so nothing
- * around it moves; the word is the one orange thing on the first line pair.
- */
-function Rotator() {
-  const reduce = useReducedMotion();
-  const [i, setI] = useState(0);
+function ExitSimulation() {
+  const video = useRef<HTMLVideoElement>(null);
+  const wantsPlayback = useRef(false);
+  const [status, setState] = useState<'poster' | 'playing' | 'paused' | 'failed'>('poster');
+  /* 'failed' is final: a late pause or observer callback must not bring the dead video back. */
+  const setStatus = useCallback((next: 'playing' | 'paused' | 'failed') => setState((s) => (s === 'failed' ? s : next)), []);
 
   useEffect(() => {
-    if (reduce) return;
-    let timer: ReturnType<typeof setTimeout>;
-    const next = (delay: number) => {
-      timer = setTimeout(() => {
-        setI((n) => (n + 1) % WORDS.length);
-        next(HOLD_MS + MOVE_S * 1000);
-      }, delay);
+    const player = video.current;
+    if (!player) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    wantsPlayback.current = !reduced.matches;
+    if (reduced.matches) player.poster = STILL;
+    let visible = false;
+
+    // Only manual playback can override reduced motion or a visitor's pause.
+    const sync = () => {
+      if (visible && !document.hidden && wantsPlayback.current) {
+        void player.play().catch(() => {
+          if (player.paused) setStatus('paused');
+        });
+      } else {
+        player.pause();
+        setStatus('paused');
+      }
     };
-    next(FIRST_CHANGE_MS);
-    return () => clearTimeout(timer);
-  }, [reduce]);
+    const onPreference = () => {
+      if (reduced.matches) wantsPlayback.current = false;
+      sync();
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(player);
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', onPreference);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      reduced.removeEventListener('change', onPreference);
+    };
+  }, [setStatus]);
 
-  return (
-    <span className="hh-roll">
-      <span className="invisible" aria-hidden="true">
-        behavior
-      </span>
-      <AnimatePresence initial={false}>
-        <motion.span
-          key={WORDS[i]}
-          className="hh-roll__word"
-          style={{ top: '0.02em' }}
-          initial={reduce ? false : { y: '110%' }}
-          animate={{ y: 0, transition: { duration: MOVE_S, ease: EASE_WORD } }}
-          exit={{ y: '-110%', transition: { duration: MOVE_S, ease: EASE_WORD, delay: 0 } }}
-        >
-          {WORDS[i]}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-}
+  const toggle = () => {
+    const player = video.current;
+    if (!player) return;
+    wantsPlayback.current = player.paused;
+    if (player.paused) {
+      void player.play().catch(() => setStatus('failed'));
+    } else {
+      player.pause();
+    }
+  };
 
-/** One word, rising out of its own line box (the .hm-w mask clips it). The rise is plain CSS, so
-    the words never wait for scripts or for the 3D robot. */
-function W({ children, delay }: { children: React.ReactNode; delay: number }) {
-  return (
-    <span className="hm-w" aria-hidden="true">
-      <span className="hm-w__in" style={{ animationDelay: `${delay.toFixed(3)}s` }}>{children}</span>
-    </span>
-  );
-}
-
-/** A run of plain words, each on its own stagger. */
-function Run({ text, start }: { text: string; start: number }) {
+  const playing = status === 'playing';
   return (
     <>
-      {text
-        .trim()
-        .split(/\s+/)
-        .map((w, i) => (
-          <span key={`${w}-${i}`}>
-            <W delay={start + i * 0.055}>{w}</W>{' '}
-          </span>
-        ))}
+      <div className="hh-monitor">
+        {status === 'failed' ? (
+          <Image className="hh-movie" src={STILL} width={1920} height={1080} unoptimized
+            alt={HOME.heroFilm.description} />
+        ) : (
+          <video ref={video} className="hh-movie" width={1920} height={1080} poster={POSTER}
+            playsInline muted loop preload="none" aria-label={HOME.heroFilm.description}
+            onPlaying={() => setStatus('playing')} onPause={() => setStatus('paused')}
+            onError={() => setStatus('failed')}>
+            <source src="/hyperso/exit-loop-small.webm" type="video/webm" media="(max-width: 640px)" />
+            <source src="/hyperso/exit-loop-small.mp4" type="video/mp4" media="(max-width: 640px)" />
+            <source src="/hyperso/exit-loop.webm" type="video/webm" />
+            <source src="/hyperso/exit-loop.mp4" type="video/mp4" onError={() => setStatus('failed')} />
+            {HOME.heroFilm.description}
+          </video>
+        )}
+      </div>
+      {/* The label and the control sit under the film, never on it. The row keeps its height from first paint. */}
+      <div className="hh-under">
+        <p>{HOME.heroFilm.note}</p>
+        {(playing || status === 'paused') && (
+          <button type="button" className="hh-toggle" onClick={toggle}
+            aria-label={playing ? 'Pause simulation' : 'Play simulation'}>
+            {playing ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+          </button>
+        )}
+      </div>
     </>
   );
 }
 
-/* The product sentence, set quietly like the company page: plain ink, words rising once, and only
-   the rotating word in orange. */
-function Sentence() {
-  const { line1, line2, line3 } = HOME.heroLines;
-  const step = 0.045;
-  const l1 = 0.6;
-  const n1 = line1.trim().split(/\s+/).length;
-  const l2 = l1 + n1 * step;
-  const n2 = line2.trim().split(/\s+/).length;
-  const l3 = l2 + (n2 + 1) * step + 0.05;
-
-  return (
-    <p className="hh-line" aria-label={`${line1} ${line2} ${WORDS[0]} ${line3}`}>
-      <span aria-hidden="true">
-        <Run text={line1} start={l1} />
-      </span>
-      <span aria-hidden="true">
-        <Run text={line2} start={l2} />
-        <W delay={l2 + n2 * step}>
-          <Rotator />
-        </W>
-      </span>
-      <span aria-hidden="true">
-        <Run text={line3} start={l3} />
-      </span>
-    </p>
-  );
-}
-
-/* he greets once per visit; coming back from another page, everything is simply there */
-let hasGreeted = false;
-
-/* The greeting: he waves and laughs, and the ground under him rings. It starts when the live robot
-   is standing there, or after a short wait on a slow connection. The words come in on their own and
-   do not wait for it. */
-function useGreeting() {
-  const [seen] = useState(() => hasGreeted);
-  const [talking, setTalking] = useState(false);
-
-  useEffect(() => {
-    if (hasGreeted) return;
-    let started = false;
-    let quiet: ReturnType<typeof setTimeout>;
-    const start = () => {
-      window.dispatchEvent(new Event('hs:laugh'));
-      if (started) return; /* the live robot arrived late: he laughs now that he is there */
-      started = true; hasGreeted = true;
-      setTalking(true);
-      quiet = setTimeout(() => setTalking(false), 2300);
-    };
-    window.addEventListener('hs:hello', start, { once: true });
-    const late = setTimeout(() => { if (!started) start(); }, 2200);
-    return () => { window.removeEventListener('hs:hello', start); clearTimeout(late); clearTimeout(quiet); };
-  }, []);
-
-  return { seen, talking };
-}
-
 export default function Hero() {
-  const { seen, talking } = useGreeting();
-  const onMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
-    e.currentTarget.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
-  };
-
   return (
-    <section data-testid="hero" data-disorder={BAND_DISORDER.hero} className="hm-hero" onPointerMove={onMove}>
-      <div className="hm-aurora" aria-hidden="true">
-        <i className="hm-aurora__a" />
-        <i className="hm-aurora__b" />
-        <i className="hm-aurora__c" />
-        <i className="hm-aurora__grid" />
-        <i className="hm-aurora__spot" />
-      </div>
-      <div className="hh" data-seen={seen || undefined}>
-        <h1 data-testid="hero-headline" className="hh-title" aria-label="Meet HyperSo.">
-          <W delay={0.35}>Meet</W>{' '}
-          <W delay={0.44}>
-            HyperSo<span className="hh-dot">.</span>
-          </W>
-        </h1>
-        <div className="hh-stage" data-talking={talking || undefined}>
-          <div className="hh-floor" aria-hidden="true">
-            <i /><i /><i />
-          </div>
-          <Spot act="hello" className="hs-hero" poster />
+    <section data-testid="hero" data-disorder={BAND_DISORDER.hero} className="hm-hero hh-studio">
+      <div className="hh">
+        <h1 data-testid="hero-headline" className="hh-title">{HOME.heroFilm.headline}</h1>
+        <div className="hh-stage">
+          <ExitSimulation />
         </div>
-        <Sentence />
       </div>
-      <span className="hm-cue" aria-hidden="true" />
     </section>
   );
 }

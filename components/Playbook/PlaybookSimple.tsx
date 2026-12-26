@@ -10,7 +10,7 @@
 import '@/app/styles/home-sections.css';
 import { ArrowRight } from 'lucide-react';
 import Spot from '@/components/HyperSo/Spot';
-import { useLive } from '@/components/Sections/TraceSection';
+import { useLive } from '@/lib/useLive';
 import { HOME } from '@/content/home';
 import { Reveal, SectionHeader } from '@/components/Sections/primitives';
 import {
@@ -37,7 +37,7 @@ export function PlaybookSimple() {
         section={{
           eyebrow: '',
           title: HOME.icpTagline,
-          emphasis: 'Master Business Playbook',
+          emphasis: 'cameras you already have',
           lead: '',
         }}
       />

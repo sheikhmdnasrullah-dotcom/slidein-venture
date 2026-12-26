@@ -26,7 +26,7 @@ const VIEWPORTS = [
   { name: 'wide',    width: 1920, height: 1080 },
 ];
 
-const ROUTES = ['/', '/process', '/portfolio', '/pricing', '/contact'];
+const ROUTES = ['/', '/hyperso', '/hyperso/use-cases', '/hyperso/pricing', '/contact'];
 
 for (const vp of VIEWPORTS) {
   for (const route of ROUTES) {

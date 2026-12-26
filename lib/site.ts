@@ -23,7 +23,6 @@ export const COMPANY_GITHUB = 'https://github.com/SlideIn-Venture';
 export const COMPANY_BIO =
   'SlideIn Venture builds intelligent, agentic products and AI-powered solutions that help businesses understand their customers, make better decisions, and serve them better.';
 
-/** Locked brand lines (FD-24/FD-25): do not edit. */
+/** Locked brand lines (tagline FD-24, description FD-60): do not edit. The description is the company bio. */
 export const COMPANY_TAGLINE = 'Building AI-driven solutions for businesses';
-export const COMPANY_DESCRIPTION =
-  'SlideIn Venture builds AI products and delivers AI solutions that help businesses understand and serve their customers.';
+export const COMPANY_DESCRIPTION = COMPANY_BIO;

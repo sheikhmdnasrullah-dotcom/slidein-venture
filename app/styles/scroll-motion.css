@@ -10,14 +10,14 @@
     /* shared timing: arrive over the first 60% of the element's entry, with a long soft settle */
     :root { --sm-in: entry 0% cover 49%; --sm-ease: cubic-bezier(0.2, 0.8, 0.2, 1); }
 
-    @keyframes sm-rise      { from { translate: 0 150px; scale: 0.95; } }
-    @keyframes sm-left      { from { translate: -120px 110px; } }
-    @keyframes sm-right     { from { translate: 120px 110px; } }
-    @keyframes sm-tilt      { from { transform: perspective(1500px) rotateX(16deg) translateY(130px) scale(0.92); transform-origin: 50% 0; } to { transform: perspective(1500px) rotateX(0) translateY(0) scale(1); transform-origin: 50% 0 } }
+    @keyframes sm-rise      { from { translate: 0 44px; scale: 0.99; } }
+    @keyframes sm-left      { from { translate: -42px 36px; } }
+    @keyframes sm-right     { from { translate: 42px 36px; } }
+    @keyframes sm-tilt      { from { transform: perspective(1500px) rotateX(6deg) translateY(52px) scale(0.98); transform-origin: 50% 0; } to { transform: perspective(1500px) rotateX(0) translateY(0) scale(1); transform-origin: 50% 0 } }
     @keyframes sm-wipe      { from { clip-path: inset(0 100% 0 0 round 20px); } to { clip-path: inset(0 0 0 0 round 20px) } }
-    @keyframes sm-grow      { from { scale: 0.84; translate: 0 100px; } }
-    @keyframes sm-swing     { from { translate: 0 150px; rotate: 4deg; } }
-    @keyframes sm-pop       { from { scale: 0.3; rotate: -40deg; } }
+    @keyframes sm-grow      { from { scale: 0.97; translate: 0 42px; } }
+    @keyframes sm-swing     { from { translate: 0 46px; rotate: 1.5deg; } }
+    @keyframes sm-pop       { from { scale: 0.86; rotate: -10deg; } }
     @keyframes sm-draw      { from { scale: 0 1; } }
     @keyframes sm-hero-out  { to { translate: 0 -70px; scale: 0.93; } }
     @keyframes sm-aurora    { to { translate: 0 140px; } }

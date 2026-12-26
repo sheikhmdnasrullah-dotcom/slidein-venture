@@ -11,9 +11,10 @@ const glide = async (page: Page, from: [number, number], to: [number, number], f
   for (let i = 0; i <= frames; i++) { await page.mouse.move(from[0] + (to[0] - from[0]) * (i / frames), from[1] + (to[1] - from[1]) * (i / frames)); await page.waitForTimeout(ms); }
 };
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, info) => {
+  info.setTimeout(info.timeout + 60_000); /* the robot is a 5 MB download on a slow line */
   await page.goto('/hyperso');
-  await page.waitForFunction(() => 'hsReady' in document.documentElement.dataset, null, { timeout: 20_000 });
+  await page.waitForFunction(() => 'hsReady' in document.documentElement.dataset, null, { timeout: 60_000 });
   await page.waitForTimeout(6000); /* his greeting */
 });
 
